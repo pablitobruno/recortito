@@ -377,6 +377,8 @@ describe('teclado', () => {
     await key('Tab')
     expect(await b.page.evaluate(() => document.activeElement === h.stage.canvas)).toBe(true)
     await shot('foco')
+    // Lo que se inserta con el teclado se ajusta al zoom, y en una pantalla chica la imagen no entra al 100 %
+    await b.page.evaluate(() => h.stage.zoomTo(1))
     await key('r')
     await key('Enter')
     expect(await last()).toMatchObject({ t: 'rect', w: 120, h: 60 })
