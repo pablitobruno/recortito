@@ -4,7 +4,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { clipboard, dialog, ipcMain, nativeImage, shell as system, type NativeImage, type OpenDialogOptions, type WebContents } from 'electron'
 import { newDoc } from '../../shared/doc'
 import type { CallName, Calls } from '../../shared/ipc'
-import type { AppInfo, CaptureRef, Pixels, ReleaseNote, ToastData } from '../../shared/types'
+import type { AppInfo, CaptureRef, Pixels, MenuCan, ReleaseNote, Symbols, ToastData } from '../../shared/types'
 import type { Session } from '../capture/session'
 import type { Actions, CapturePlatform, CaptureStore, Exporter, Hotkeys, Reader, Recognizer, Secrets, SettingsStore, Shell, Updater, Uploader } from '../contracts'
 import { jpegOrientation, orient } from '../output/orientation'
@@ -25,6 +25,9 @@ export interface IpcDeps {
   info(): AppInfo
   news: ReleaseNote[]
   look: LookService
+  symbols(): Symbols
+  /** Lo que se puede hacer ahora en Completa, para el menú de macOS. */
+  menu(can: MenuCan): void
   settings: SettingsStore
   secrets: Secrets
   hotkeys: Hotkeys
@@ -126,6 +129,8 @@ export function registerIpc(d: IpcDeps): { keep(id: string): void } {
     'app:info': () => d.info(),
     'app:news': () => d.news,
     'app:look': from => { d.kit.looked(from); return d.look.get() },
+    'app:symbols': () => d.symbols(),
+    'app:menu': (_, can) => d.menu(can),
     'app:open-external': async (from, url) => {
       try { await system.openExternal(externalUrl(url)) } catch (e) {
         // La capa ya se cerró para dejar ver el navegador: no le queda dónde mostrar el problema

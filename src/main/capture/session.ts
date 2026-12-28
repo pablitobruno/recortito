@@ -153,7 +153,13 @@ export function createCaptureSession(d: SessionDeps): Session {
   }
 
   async function run(c: Current, req: CaptureRequest): Promise<void> {
-    if (platform.permission() === 'denied') { end(c); await d.askPermission(); return }
+    if (platform.permission() === 'denied') {
+      end(c)
+      // macOS contesta "denied" también cuando nunca preguntó: sin este pedido, la app no aparece en la lista de Ajustes
+      platform.requestPermission?.()
+      await d.askPermission()
+      return
+    }
     const ready = c.restore === NOTHING ? d.prepare(c.origin) : null
     if (ready) {
       c.restore = await ready

@@ -33,8 +33,6 @@
     /* El sistema dice cuánto dejan libre sus botones. */
     width: env(titlebar-area-width, 100%); margin-inline-start: env(titlebar-area-x, 0px); padding-inline: 4px 12px;
   }
-  /* Los semáforos de macOS van adentro de la página y no informan su lugar. */
-  :global(:root[data-platform=darwin]) .bar { padding-inline-start: 84px; }
   .side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--space-4); --icon-button: 40px; }
   .side :global(.ib) { height: 36px; }
   img { flex: none; margin-inline-start: -4px; }

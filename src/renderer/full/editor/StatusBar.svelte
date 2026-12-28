@@ -26,17 +26,17 @@
     {:else}<span class={['state', session.save]} role="status"><Icon name={session.save === 'saved' ? 'check' : session.save === 'error' ? 'warning' : 'save'} />{saved[session.save]}</span>{/if}
   </span>
   <Toolbar label="Zoom">
-    <IconButton icon="zoom-out" label="Alejar" shortcut="Control+-" disabled={!stage} onclick={() => stage?.zoomBy(.8)} />
+    <IconButton icon="zoom-out" label="Alejar" shortcut="CommandOrControl+-" disabled={!stage} onclick={() => stage?.zoomBy(.8)} />
     <Menu label="Zoom" placement="top-end">
       {#snippet trigger(props)}<Button {...props} variant="subtle" class="percent" tooltip="Elegir el zoom">{percent}</Button>{/snippet}
-      <MenuItem label="Ajustar a la ventana" shortcut="Control+0" checked={session.view.fit} radio onclick={() => stage?.zoomToFit()} />
+      <MenuItem label="Ajustar a la ventana" shortcut="CommandOrControl+0" checked={session.view.fit} radio onclick={() => stage?.zoomToFit()} />
       <MenuSeparator />
       {#each [.25, .5, 1, 2, 4, 8] as z (z)}
-        <MenuItem label="{z * 100} %" {...(z === 1 ? { shortcut: 'Control+1' } : {})} checked={!session.view.fit && Math.abs(session.view.zoom - z) < .001} radio onclick={() => stage?.zoomTo(z)} />
+        <MenuItem label="{z * 100} %" {...(z === 1 ? { shortcut: 'CommandOrControl+1' } : {})} checked={!session.view.fit && Math.abs(session.view.zoom - z) < .001} radio onclick={() => stage?.zoomTo(z)} />
       {/each}
     </Menu>
-    <IconButton icon="zoom-in" label="Acercar" shortcut="Control+plus" disabled={!stage} onclick={() => stage?.zoomBy(1.25)} />
-    <IconButton icon="fit" label="Ajustar a la ventana" shortcut="Control+0" disabled={!stage} onclick={() => stage?.zoomToFit()} />
+    <IconButton icon="zoom-in" label="Acercar" shortcut="CommandOrControl+plus" disabled={!stage} onclick={() => stage?.zoomBy(1.25)} />
+    <IconButton icon="fit" label="Ajustar a la ventana" shortcut="CommandOrControl+0" disabled={!stage} onclick={() => stage?.zoomToFit()} />
   </Toolbar>
 </div>
 

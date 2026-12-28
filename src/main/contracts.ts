@@ -15,6 +15,8 @@ export interface CapturePlatform {
   readonly name: 'win32' | 'darwin' | 'fake'
   /** Falta un permiso del sistema (macOS): se debe guiar al usuario. */
   permission(): 'granted' | 'denied' | 'unknown'
+  /** Hace que el sistema muestre su propio pedido de permiso y sume la app a su lista. No espera la respuesta. */
+  requestPermission?(): void
   physicalBounds(d: Display): Rect
   /** Siempre sin puntero. */
   grabDisplay(d: Display): Promise<Pixels>

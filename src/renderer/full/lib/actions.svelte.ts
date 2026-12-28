@@ -1,4 +1,4 @@
-import { call } from '../../common'
+import { call, platform } from '../../common'
 import type { Doc } from '../../../shared/doc'
 import type { Action, ActionResult, CaptureMode, Intent } from '../../../shared/types'
 import { app } from './app.svelte'
@@ -36,7 +36,7 @@ export function noticeFor(id: string, r: ActionResult): Notice | null {
   switch (r.action) {
     case 'copy': return { kind: 'success', text: 'Imagen copiada' }
     case 'save': case 'save-as':
-      return { kind: 'success', text: path ? `Se guardó ${fileName(path)}` : 'Imagen guardada', ...(path && { actions: [{ label: 'Mostrar en carpeta', run: () => showFile(path) }] }) }
+      return { kind: 'success', text: path ? `Se guardó ${fileName(path)}` : 'Imagen guardada', ...(path && { actions: [{ label: platform() === 'darwin' ? 'Mostrar en el Finder' : 'Mostrar en carpeta', run: () => showFile(path) }] }) }
     case 'upload':
       if (deleteUrl) return {
         kind: 'warning', keep: true, text: `${r.message ?? 'Enlace copiado.'} Sin historial, el enlace para borrarla no queda guardado: copialo ahora si lo vas a necesitar.`,

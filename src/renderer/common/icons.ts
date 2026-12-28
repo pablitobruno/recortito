@@ -174,6 +174,8 @@ export const icons = {
   check: [checkmark16, checkmark20],
   more: [moreHorizontal16, moreHorizontal20],
   'chevron-down': [chevronDown16, chevronDown20],
+  /** Botón que abre una lista de opciones. */
+  popup: [chevronDown16, chevronDown20],
   'chevron-up': [chevronUp16, chevronUp20],
   'chevron-left': [chevronLeft16, chevronLeft20],
   'chevron-right': [chevronRight16, chevronRight20],

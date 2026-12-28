@@ -8,21 +8,29 @@ const MENU_MS = 250
 
 export interface TrayActions { capture: Record<Exclude<HotkeyId, 'full'>, () => void>; openFull(): void; settings(): void; checkUpdates: (() => void) | null; quit(): void }
 
-export function trayMenu(actions: TrayActions, hotkeys: HotkeyStatus[]): MenuItemConstructorOptions[] {
-  const key = (id: HotkeyId): Partial<MenuItemConstructorOptions> => {
-    const s = hotkeys.find(h => h.id === id)
-    // Solo se muestra el atajo que funciona de verdad; registrarlo ya lo hizo hotkeys.ts
-    return s?.state === 'ok' && s.accelerator ? { accelerator: s.accelerator, registerAccelerator: false } : {}
-  }
+function shown(hotkeys: HotkeyStatus[], id: HotkeyId): Partial<MenuItemConstructorOptions> {
+  const s = hotkeys.find(h => h.id === id)
+  // Solo se muestra el atajo que funciona de verdad; registrarlo ya lo hizo hotkeys.ts
+  return s?.state === 'ok' && s.accelerator ? { accelerator: s.accelerator, registerAccelerator: false } : {}
+}
+
+/** Las formas de capturar, para el menú de la bandeja y el de la barra de macOS. */
+export function captureItems(actions: Pick<TrayActions, 'capture'>, hotkeys: HotkeyStatus[] = []): MenuItemConstructorOptions[] {
   const shot = (label: string, id: Exclude<HotkeyId, 'full'>): MenuItemConstructorOptions =>
-    ({ label, ...key(id), click: () => setTimeout(actions.capture[id], MENU_MS) })
+    ({ label, ...shown(hotkeys, id), click: () => setTimeout(actions.capture[id], MENU_MS) })
   return [
     shot('Capturar', 'lite'),
     { type: 'separator' },
     shot('Capturar región', 'directRegion'), shot('Capturar ventana activa', 'directWindow'), shot('Capturar pantalla completa', 'directFullscreen'),
-    shot('Repetir última región', 'lastRegion'), shot('Copiar texto de la pantalla', 'text'), shot('Tomar un color', 'color'),
+    shot('Repetir última región', 'lastRegion'), shot('Copiar texto de la pantalla', 'text'), shot('Tomar un color', 'color')
+  ]
+}
+
+export function trayMenu(actions: TrayActions, hotkeys: HotkeyStatus[]): MenuItemConstructorOptions[] {
+  return [
+    ...captureItems(actions, hotkeys),
     { type: 'separator' },
-    { label: 'Abrir Recortito', ...key('full'), click: () => actions.openFull() },
+    { label: 'Abrir Recortito', ...shown(hotkeys, 'full'), click: () => actions.openFull() },
     { label: 'Configuración', click: () => actions.settings() },
     ...(actions.checkUpdates ? [{ label: 'Buscar actualizaciones', click: actions.checkUpdates }] : []),
     { type: 'separator' },

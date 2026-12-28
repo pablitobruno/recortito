@@ -6,10 +6,12 @@
   import { objectLabel, redactModes, stampKinds } from '../../editor/tools'
   import Resize from './Resize.svelte'
   import { modeName } from '../lib/modes'
+  import { isMac } from '../lib/chrome.svelte'
   import { session } from '../lib/session.svelte'
   import { iconOf, optionsFor } from '../lib/tools'
 
   let { width }: { width: number } = $props()
+  const mac = isMac()
 
   /** Con menos lugar la barra ocupa siempre dos filas: si creciera sola, la imagen saltaría al cambiar de herramienta. */
   const ONE_ROW = 900
@@ -76,6 +78,9 @@
           </Flyout>
         {/if}
       {/if}
+    {:else if mac}
+      <!-- El nombre de la captura es el título de la ventana. -->
+      <span class="t-secondary ellipsis">Elegí una herramienta, o un objeto para cambiarlo</span>
     {:else if full}
       <span class="title ellipsis">{full.meta.title || full.meta.app || modeName(full.meta.mode)}</span>
     {/if}
@@ -83,14 +88,14 @@
       <ToolbarSeparator />
       <Menu label="Duplicar y ordenar">
         {#snippet trigger(props)}<IconButton {...props} icon="more" label="Duplicar y ordenar" />{/snippet}
-        <MenuItem icon="copy" label="Duplicar" shortcut="Control+D" onclick={() => session.stage?.duplicate()} />
+        <MenuItem icon="copy" label="Duplicar" shortcut="CommandOrControl+D" onclick={() => session.stage?.duplicate()} />
         <MenuSeparator />
-        <MenuItem label="Traer al frente" shortcut="Control+PageUp" onclick={() => session.stage?.reorder('front')} />
+        <MenuItem label="Traer al frente" shortcut="CommandOrControl+PageUp" onclick={() => session.stage?.reorder('front')} />
         <MenuItem label="Subir un lugar" shortcut="PageUp" onclick={() => session.stage?.reorder('forward')} />
         <MenuItem label="Bajar un lugar" shortcut="PageDown" onclick={() => session.stage?.reorder('backward')} />
-        <MenuItem label="Enviar al fondo" shortcut="Control+PageDown" onclick={() => session.stage?.reorder('back')} />
+        <MenuItem label="Enviar al fondo" shortcut="CommandOrControl+PageDown" onclick={() => session.stage?.reorder('back')} />
       </Menu>
-      <IconButton icon="delete" label="Eliminar" shortcut="Delete" onclick={() => session.stage?.remove()} />
+      <IconButton icon="delete" label="Eliminar" shortcut={mac ? 'Backspace' : 'Delete'} onclick={() => session.stage?.remove()} />
     {/if}
     <span class="gap"></span>
     <span class="image">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { expandName, formatDate, nameVariables, previewName, safeSegment, sampleContext, shorten, templateProblem, uploadName, usesCounter } from '../../src/shared/filename'
-import { parseChangelog } from '../../src/shared/novedades'
+import { forMac, parseChangelog } from '../../src/shared/novedades'
 
 const c = sampleContext(7)
 describe('nombres de archivo', () => {
@@ -67,5 +67,12 @@ describe('novedades', () => {
       { version: '1.2.0', fecha: '2026-11-01', secciones: [{ titulo: 'Novedades', items: ['con guion'] }] }
     ])
     expect(parseChangelog('')).toEqual([])
+  })
+})
+
+describe('novedades en macOS', () => {
+  it('no nombra lo que solo existe en Windows, ni deja secciones vacías', () => {
+    const note = { version: '1.0.0', fecha: null, secciones: [{ titulo: 'Novedades', items: ['Historial con búsqueda.', 'Impr Pant y Win + Mayús + S abren la app.', 'Capturá una ventana.'] }, { titulo: 'Correcciones', items: ['La barra de Windows ya no tapa la captura.'] }] }
+    expect(forMac([note])).toEqual([{ ...note, secciones: [{ titulo: 'Novedades', items: ['Historial con búsqueda.', 'Capturá una ventana.'] }] }])
   })
 })

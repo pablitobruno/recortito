@@ -41,9 +41,10 @@ export const derivePalette = (base: string): Palette => ({
 })
 
 /** Botones y textos con el acento, siempre legibles aunque el usuario haya elegido un color extremo. */
-export function accentFor(p: Palette, dark: boolean): Look['accent'] {
-  const fill = dark ? p.light2 : p.dark1
-  let text = dark ? p.light3 : p.dark2
+export function accentFor(p: Palette, dark: boolean, mac = false): Look['accent'] {
+  // En Windows el tema oscuro aclara los botones; en macOS llevan el mismo color en los dos temas
+  const fill = dark && !mac ? p.light2 : p.dark1
+  let text = mac ? (dark ? p.light2 : p.dark1) : dark ? p.light3 : p.dark2
   const back = dark ? '#202020' : '#f3f3f3', toward = dark ? '#ffffff' : '#000000'
   for (let i = 0; i < 10 && contrast(text, back) < 4.5; i++) text = mix(text, toward, .2)
   return { fill, text, on: contrast(fill, '#000000') >= contrast(fill, '#ffffff') ? '#000000' : '#ffffff' }
@@ -79,9 +80,9 @@ export async function createLook({ theme, kit }: { theme: Settings['ui']['theme'
     return {
       platform: mac ? 'darwin' : 'win32',
       theme: dark ? 'dark' : 'light',
-      // En macOS es la transparencia clásica (NSVisualEffectView): Liquid Glass necesita un componente nativo que todavía no existe
+      // En macOS es la transparencia clásica (NSVisualEffectView): Liquid Glass necesita un componente nativo que todavía no se conectó
       material: solid() ? 'solid' : mac ? 'vibrancy' : materials ? 'system' : 'solid',
-      accent: accentFor(palette, dark),
+      accent: accentFor(palette, dark, mac),
       reduceTransparency: solid()
     }
   }

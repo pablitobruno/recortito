@@ -87,7 +87,8 @@ await group('formatos', { settings: { history: { enabled: false } } }, async a =
 await group('región guardada', {}, async a => {
   const p = await a.page('overlay')
   await a.start(); await drag(p, 200, 200, 499, 399); await p.keyboard.press('Control+s')
-  const [file] = await until(() => files(a.files).length && files(a.files))
+  // El archivo aparece vacío y se llena enseguida: se espera el final del PNG
+  const [file] = await until(() => files(a.files).length && readFileSync(files(a.files)[0]).subarray(-8, -4).toString('latin1') === 'IEND' && files(a.files))
   const d = await compare(a, file, { x: 200, y: 200, w: 300, h: 200 })
   ok('el archivo es idéntico a la zona elegida', d.size && d.max === 0, d)
   await sleep(200); await a.start(); await drag(p, 200, 200, 499, 399); await p.keyboard.press('Control+c')

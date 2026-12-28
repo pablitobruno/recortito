@@ -125,6 +125,13 @@ export interface Look {
   reduceTransparency: boolean
 }
 
+/** Íconos del sistema por función: imagen PNG y medidas respecto del lado de un ícono común. Vacío en Windows. */
+export type Symbols = Record<string, { w: number; h: number; url: string }>
+/** Lo que se elige en el menú de macOS y hace la ventana Completa. */
+export type FullCommand = 'new' | 'open' | 'save' | 'save-as' | 'undo' | 'redo' | 'select-all' | 'find' | 'sidebar'
+/** Qué puede hacer ahora la ventana Completa, para atenuar lo demás en el menú de macOS. */
+export interface MenuCan { save: boolean; undo: boolean; redo: boolean }
+
 export type UpdateMode = 'auto' | 'notify' | 'store' | 'off'
 export type UpdateState =
   | { s: 'idle' } | { s: 'checking' } | { s: 'none'; at: number }

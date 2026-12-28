@@ -17,7 +17,11 @@ Las dos usan el mismo motor de edición: lo que se dibuja en Lite sigue siendo e
 ## Estilo de cada sistema
 
 - **Windows 11:** Mica, acrílico, color de acento, tipografía y medidas de WinUI, con barra de título y acoplamiento de ventanas del sistema. En Windows 10 y con transparencia desactivada, fondos sólidos.
-- **macOS:** Liquid Glass real en la barra Lite y en la barra lateral de Completa. Electron no lo ofrece, así que requiere un componente propio en Objective-C++ y una Mac para verificarlo. Hasta entonces se usa la transparencia clásica del sistema. En el resto de Completa, los controles imitan el estilo de Apple pero no son nativos.
+- **macOS:** Liquid Glass real en la barra Lite y en la barra lateral de Completa. Electron no lo ofrece, así que requiere un componente propio en Objective-C++ y una Mac para verificarlo. Hasta entonces se usa la transparencia clásica del sistema.
+  - **La ventana Completa tiene otra estructura que en Windows**, según las guías de Apple para macOS 26: barra lateral de alto completo con los botones de la ventana adentro, y una barra de herramientas con el título, las acciones agrupadas en cápsulas y el buscador. En el editor, deshacer, compartir, guardar y copiar van en esa barra; las herramientas de dibujo, en la fila de abajo.
+  - **Menú de la app** arriba de todo, en castellano, con los atajos de siempre (`⌘ ,`, `⌘ S`, `⇧ ⌘ Z`). Lo que no se puede usar en el momento sale atenuado. El ícono aparece en el Dock solo con la ventana abierta.
+  - **Íconos:** SF Symbols, pedidos al sistema en el momento. No se incluyen en el paquete porque la licencia de Apple no lo permite; si falta alguno, se usa el de Fluent.
+  - Los controles imitan los de Apple, pero no son nativos.
 
 ## Funciones, por etapas
 
@@ -62,7 +66,7 @@ Las dos usan el mismo motor de edición: lo que se dibuja en Lite sigue siendo e
 | FTP, SFTP y WebDAV | 2 | |
 | Búsqueda visual inversa | 2 | |
 | Actualizaciones, novedades y versiones | 1 | Se activan al elegir el repositorio |
-| Versión para macOS | 3 | El código queda preparado; falta probarlo en una Mac |
+| Versión para macOS | 3 | Se instala y abre en una Mac; falta completar las pruebas |
 
 ## Decisiones técnicas
 

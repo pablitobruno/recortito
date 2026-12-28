@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { nativeImage, screen, systemPreferences, type Display } from 'electron'
+import { desktopCapturer, nativeImage, screen, systemPreferences, type Display } from 'electron'
 import type { Rect } from '../../shared/doc'
 import type { Pixels, WindowInfo } from '../../shared/types'
 import { grabWithDesktopCapturer } from './desktop-capturer'
@@ -54,6 +54,11 @@ export function createDarwin(log: (e: unknown) => void, own: OwnWindows): Captur
     permission() {
       const s = systemPreferences.getMediaAccessStatus('screen')
       return s === 'granted' ? 'granted' : s === 'denied' || s === 'restricted' ? 'denied' : 'unknown'
+    },
+    requestPermission() {
+      // Electron no ofrece el pedido suelto, pero getSources llama a CGRequestScreenCaptureAccess antes que nada.
+      // Sin permiso rechaza siempre: no es un error, y el aviso de la app sale igual
+      desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } }).catch(() => {})
     },
     physicalBounds,
     async grabDisplay(d) {

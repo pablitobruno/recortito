@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Dialog, SettingsCard, call } from '../../common'
+  import { Button, Dialog, SettingsCard, call, trayPlace } from '../../common'
   import Prose from './Prose.svelte'
   import { app } from '../lib/app.svelte'
   import { attempt } from '../lib/notice.svelte'
@@ -17,7 +17,7 @@
 </SettingsCard>
 <SettingsCard icon="key" title="Privacidad" description="Qué se guarda, dónde, y cuándo la app se conecta a internet" onclick={() => void show('Privacidad', () => import('../../../../PRIVACIDAD.md?raw'))} />
 <SettingsCard icon="open" title="Licencias" description="La de la app y las del software de terceros que incluye" onclick={() => void show('Licencias', licence)} />
-<SettingsCard icon="close" title="Salir de {app.info.name}" description="Cerrar la ventana la deja en el ícono junto al reloj. Salir apaga también los atajos.">
+<SettingsCard icon="close" title="Salir de {app.info.name}" description="Cerrar la ventana la deja en {trayPlace()}. Salir apaga también los atajos.">
   <Button onclick={() => attempt(() => call('app:quit'))}>Salir</Button>
 </SettingsCard>
 

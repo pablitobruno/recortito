@@ -1,12 +1,14 @@
 import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { Menu, app, dialog, globalShortcut, nativeTheme, powerMonitor, screen, shell as system, utilityProcess } from 'electron'
+import { BrowserWindow, Menu, app, dialog, globalShortcut, nativeTheme, powerMonitor, screen, shell as system, utilityProcess } from 'electron'
 import { defaultSettings } from '../shared/settings'
-import type { AppInfo, HotkeyId, ReleaseNote } from '../shared/types'
+import type { AppInfo, HotkeyId, ReleaseNote, Symbols } from '../shared/types'
 import { REPO } from '../shared/repo'
+import { forMac } from '../shared/novedades'
 import news from '../shared/novedades.json'
 import { version } from '../../package.json'
 import { testEnv } from './app/env'
+import { createDock } from './app/dock'
 import { createFull } from './app/full'
 import { createHostChoice } from './app/host-choice'
 import { createHotkeys, fakeRegistrar } from './app/hotkeys'
@@ -15,10 +17,12 @@ import { createKeySwap, type SwapProcess } from './app/key-swap'
 import { createLeave } from './app/leave'
 import { createLog } from './app/log'
 import { createLook } from './app/look'
+import { createMacMenu, type MacMenu } from './app/menu'
 import { createPins } from './app/pins'
 import { registerScheme, serveApp } from './app/protocol'
 import { createShell } from './app/shell'
 import { createState } from './app/state'
+import { readSymbols } from './app/symbols'
 import { createToast } from './app/toast'
 import { createTray, type TrayActions, type TrayService } from './app/tray'
 import { createWindowKit } from './app/windows'
@@ -77,8 +81,8 @@ async function main(): Promise<void> {
   await app.whenReady()
   app.setName(NAME)
   if (process.platform === 'win32') app.setAppUserModelId(APP_ID)
-  // Sin menú propio, en macOS no funcionarían copiar y pegar en los campos de texto
-  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
+  const mac = process.platform === 'darwin'
+  if (!mac) Menu.setApplicationMenu(null)
 
   let quitting = false
   const data = app.getPath('userData'), root = projectRoot(), icons = join(root, 'resources', 'icons')
@@ -110,14 +114,15 @@ async function main(): Promise<void> {
     own: () => new Map((['pin', 'full'] as const).flatMap(role => kit.all(role).map(w => [w.getMediaSourceId().split(':')[1] ?? '', role] as const)))
   })
   const look = await createLook({ theme: settings.get().ui.theme, kit })
-  const full = createFull({ kit, look, state, log, onHide() {
+  const full = createFull({ kit, look, state, log, dock: createDock(app.dock), onHide() {
     // Si se cerró mientras grababa un atajo, los atajos no pueden quedar apagados
     hotkeys.suspend(false)
     hostChoice.cancel()
     if (state.get().trayHint || !settings.get().welcomed) return
     state.set({ trayHint: true })
     const lite = hotkeys.status().find(h => h.id === 'lite' && h.state === 'ok')
-    toast.show({ id: null, kind: 'ok', title: `${NAME} sigue abierta`, detail: lite ? 'Usá el atajo de captura o el ícono junto al reloj.' : 'Está en el ícono junto al reloj.' })
+    const place = mac ? 'el ícono de la barra de menús' : 'el ícono junto al reloj'
+    toast.show({ id: null, kind: 'ok', title: `${NAME} sigue abierta`, detail: lite ? `Usá el atajo de captura o ${place}.` : `Está en ${place}.` })
   } })
   const toast = createToast({ kit, look, log, display: () => platform.pointerDisplay() })
   const pins = createPins({ kit, log, display: () => platform.pointerDisplay(), toDip: r => platform.toDip(r), copy: (px, s) => exporter.copyImage(px, s) })
@@ -146,13 +151,13 @@ async function main(): Promise<void> {
       const covered = platform.name === 'darwin' && toast.current() !== null
       if (covered) toast.close()
       if (!back && !covered) return null
-      return new Promise(done => setTimeout(() => done(back ?? (() => {})), HIDE_MS))
+      return Promise.resolve(back).then(show => new Promise(done => setTimeout(() => done(show ?? (() => {})), HIDE_MS)))
     },
     async askPermission() {
       const go = await shell.ask({
         title: 'Falta un permiso', message: `macOS no deja que ${NAME} vea la pantalla`,
-        detail: 'Activá Recortito en Ajustes del Sistema, Privacidad y seguridad, Grabación de pantalla. Después volvé a abrir la app.',
-        buttons: ['Abrir Ajustes', 'Ahora no'], cancel: 1
+        detail: `Activá ${NAME} en Configuración del Sistema (en algunas Mac, Ajustes del Sistema), Privacidad y seguridad, Grabación de pantalla. Si no está en la lista, agregala con el botón +. Después salí de la app y volvé a abrirla.`,
+        buttons: ['Abrir Configuración', 'Ahora no'], cancel: 1
       })
       if (go === 0) await system.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture')
     }
@@ -181,6 +186,7 @@ async function main(): Promise<void> {
     color: () => void session.start({ intent: 'color', mode: 'region' })
   }
   let tray: TrayService | null = null
+  let menu: MacMenu | null = null
   const swap = process.platform !== 'win32' ? null : createKeySwap({
     // Fuera de la pantalla no se escucha el teclado de verdad
     fork: swaps => env.offscreen ? { on: () => {}, kill: () => true } : utilityProcess.fork(join(here, 'key-hook.js'), [String(process.pid), JSON.stringify(swaps)], { serviceName: 'Atajos de Windows', stdio: 'ignore' }) as SwapProcess,
@@ -193,6 +199,7 @@ async function main(): Promise<void> {
   const hotkeys = createHotkeys({ settings, registrar, swap, actions: run, log, onStatus(list) {
     kit.broadcast('hotkeys:status', list, ['full'])
     tray?.update(list)
+    menu?.keys(list)
   } })
 
   const quit = (): void => { mayQuit().then(ok => { if (ok) app.quit() }, log) }
@@ -202,11 +209,42 @@ async function main(): Promise<void> {
     checkUpdates: mode === 'off' || mode === 'store' ? null : () => { full.open({ section: 'news' }); void updater.check(true) }
   }
 
+  // Sin menú, en macOS tampoco funcionarían copiar y pegar en los campos de texto
+  if (mac) menu = createMacMenu(NAME, () => full.window()?.isFocused() ?? false, {
+    capture: run, settings: () => { if (!session.active()) trayActions.settings() }, checkUpdates: trayActions.checkUpdates, news: () => full.open({ section: 'news' }),
+    website: REPO ? () => void system.openExternal(`https://github.com/${REPO}`) : null,
+    command(what, open) {
+      // Con la pantalla congelada, las teclas son de esa capa
+      if (session.active()) return
+      if (!full.window()?.isFocused()) {
+        if (!open) return
+        full.open()
+      }
+      full.ready().then(() => { const w = full.window(); if (w) kit.send(w, 'full:command', what) }, log)
+    },
+    close() {
+      const w = BrowserWindow.getFocusedWindow()
+      if (w && !kit.all('overlay').includes(w)) w.close()
+    },
+    edit(what, win) {
+      const w = win && BrowserWindow.fromId(win.id)
+      if (w && w === full.window()) kit.send(w, 'full:command', what)
+      // Un cuadro del sistema, como el de guardar, no es una ventana nuestra
+      else Menu.sendActionToFirstResponder(what === 'select-all' ? 'selectAll:' : `${what}:`)
+    }
+  })
+
+  /** No cambian mientras la app está abierta. */
+  let symbols: Symbols | null = null
+  const readOnce = (): Symbols => {
+    try { return symbols ??= mac ? readSymbols() : {} } catch (e) { log(e); return symbols = {} }
+  }
+
   const info = (): AppInfo => ({
-    name: NAME, version, platform: process.platform === 'darwin' ? 'darwin' : 'win32', packaged: app.isPackaged, updateMode: mode, repo: REPO
+    name: NAME, version, platform: mac ? 'darwin' : 'win32', packaged: app.isPackaged, updateMode: mode, repo: REPO
   })
   const ipc = registerIpc({
-    kit, platform, info, news: news as ReleaseNote[], look, settings, secrets, hotkeys, session, captures, exporter, actions, uploader, hostChoice, recognizer, reader, updater,
+    kit, platform, info, news: mac ? forMac(news as ReleaseNote[]) : news as ReleaseNote[], look, symbols: readOnce, menu: can => menu?.can(can), settings, secrets, hotkeys, session, captures, exporter, actions, uploader, hostChoice, recognizer, reader, updater,
     shell, full, pins, toast, openFull, quit, leave, log
   })
 
@@ -280,12 +318,13 @@ async function main(): Promise<void> {
   early = null
   for (const m of first) notify(m)
   if (!settings.get().welcomed) full.open({ section: 'capture' })
-  else if (!process.argv.includes(HIDDEN)) full.open()
+  // En macOS el inicio de sesión no acepta argumentos: lo informa el sistema
+  else if (!process.argv.includes(HIDDEN) && !(mac && app.getLoginItemSettings().wasOpenedAtLogin)) full.open()
 
   if (env.any) {
     Object.assign(globalThis, { __app: {
       env, settings, secrets, state, kit, platform, look, full, toast, pins, shell, captures, exporter, uploader, hostChoice, leave, recognizer, reader, actions,
-      overlays, session, updater, hotkeys, registrar, run, quit
+      overlays, session, updater, hotkeys, registrar, run, quit, symbols: readOnce
     } })
   }
 }

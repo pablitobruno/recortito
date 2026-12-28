@@ -1,6 +1,6 @@
 // Puerta de entrada de los controles comunes:  import { Button, Icon, applyLook } from '../common'
 export { call, on } from './api'
-export { applyLook, platform, setLook } from './look'
+export { applyLook, platform, setLook, trayPlace } from './look'
 export * from './format'
 export { contrast, hexToRgb, palette, parseHex, readableOn, rgbToHex } from './color'
 export { tooltip, hideTooltip, type Tip } from './tooltip'

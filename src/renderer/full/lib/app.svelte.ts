@@ -11,6 +11,8 @@ const SEEN = 'novedades.vista'
 class App {
   section = $state<FullSection>('capture')
   active = $state(true)
+  /** En macOS, a pantalla completa los botones de la ventana no están. */
+  fullscreen = $state(false)
   info = $state.raw<AppInfo>({ name: 'Recortito', version: '', platform: 'win32', packaged: false, updateMode: 'off', repo: null })
   settings = $state.raw<Settings>()!
   hotkeys = $state.raw<HotkeyStatus[]>([])
@@ -29,6 +31,11 @@ class App {
   private seen = $state(localStorage.getItem(SEEN))
 
   unseenNews = $derived(this.info.version !== '' && this.seen !== this.info.version)
+
+  /** Por qué conviene mirar Novedades, o undefined. */
+  newsBadge = $derived(
+    this.updates.s === 'ready' ? 'actualización lista para instalar' : this.updates.s === 'available' ? 'hay una versión nueva' : this.unseenNews ? 'hay novedades sin leer' : undefined
+  )
 
   async load(): Promise<void> {
     const [info, settings, hotkeys, updates, news, waiting] = await Promise.all([
@@ -128,6 +135,7 @@ export function listen(): void {
   on('hotkeys:status', h => { app.hotkeys = h })
   on('updates:state', u => { app.updates = u })
   on('full:active', a => { app.active = a })
+  on('full:fullscreen', f => { app.fullscreen = f })
   on('history:changed', () => { history.invalidate(); void session.recheck() })
   on('share:waiting', n => app.waits(n))
   on('full:keep', id => session.keep(id))

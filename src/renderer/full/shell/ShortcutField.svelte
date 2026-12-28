@@ -20,7 +20,7 @@
     const keys = acc ? acceleratorText(acc, platform()) : ''
     // Se puede registrar aunque después no llegue
     if (state === 'ok' && !attempted && acc === 'PrintScreen' && !app.settings.replaceWindows) return `Windows puede abrir Recortes con ${keys}.`
-    if (state === 'taken' && ownedByWindows(acc)) return `Windows ya usa ${keys}. ${attempted ? 'Quedó el atajo anterior.' : 'Elegí otro.'}`
+    if (state === 'taken' && platform() === 'win32' && ownedByWindows(acc)) return `Windows ya usa ${keys}. ${attempted ? 'Quedó el atajo anterior.' : 'Elegí otro.'}`
     if (state === 'taken') return attempted ? `Otro programa ya usa ${keys}. Quedó el atajo anterior.` : `Otro programa ya usa ${keys}. Elegí otro atajo o cerrá ese programa.`
     if (state === 'invalid') return `El sistema no acepta ${keys} como atajo. Elegí otro.`
     if (state === 'duplicate') {

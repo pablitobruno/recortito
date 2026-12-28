@@ -70,7 +70,9 @@ export function createOverlays({ kit, displays, log }: OverlayDeps): OverlayPool
     const win = kit.open('overlay', {
       ...bounds, frame: false, thickFrame: false, roundedCorners: false, resizable: false, movable: false, minimizable: false, maximizable: false,
       fullscreenable: false, skipTaskbar: true, hasShadow: false, enableLargerThanScreen: true, backgroundColor: '#000000',
-      webPreferences: { backgroundThrottling: false }
+      webPreferences: { backgroundThrottling: false },
+      // En macOS, solo un panel se ve sobre otra app en pantalla completa mientras Recortito está en el Dock
+      ...(process.platform === 'darwin' ? { type: 'panel' } : {})
     })
     win.setAlwaysOnTop(true, 'screen-saver')
     if (process.platform === 'darwin') win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true })

@@ -83,10 +83,10 @@
   }
   dialog::backdrop { background: var(--smoke); transition: opacity var(--dur-fast); }
   @starting-style { dialog[open] { opacity: 0; scale: 1.05; } dialog[open]::backdrop { opacity: 0; } }
-  .body { padding: var(--space-6); overflow: auto; }
+  .body { padding: var(--dialog-pad, var(--space-6)); overflow: auto; }
   .content { margin-top: var(--space-3); }
   .failed { margin-top: var(--space-3); color: var(--critical); }
-  .actions { display: flex; flex-direction: var(--dialog-dir); gap: var(--space-2); padding: var(--space-6); background: var(--dialog-footer); border-top: 1px solid var(--dialog-divider, var(--card-stroke)); }
+  .actions { display: flex; flex-direction: var(--dialog-dir); gap: var(--space-2); padding: var(--dialog-pad, var(--space-6)); background: var(--dialog-footer); border-top: 1px solid var(--dialog-divider, var(--card-stroke)); }
   .actions :global(.btn) { flex: var(--dialog-actions); min-width: 72px; }
   @media (forced-colors: active) { dialog { forced-color-adjust: none; border-color: CanvasText; } }
 </style>

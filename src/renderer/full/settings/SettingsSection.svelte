@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button, Dialog, NumberBox, SegmentedControl, Select, SettingsCard, SettingsGroup, Slider, Toggle, call } from '../../common'
+  import { Button, Dialog, NumberBox, SegmentedControl, Select, SettingsCard, SettingsGroup, Slider, Toggle, call, trayPlace } from '../../common'
   import type { ColorFormat } from '../../../shared/settings'
   import type { Format, HotkeyId } from '../../../shared/types'
   import Page from '../shell/Page.svelte'
@@ -45,7 +45,7 @@
 </script>
 
 <Page title="Configuración">
-  <SettingsGroup title="Atajos" description="Funcionan desde cualquier programa mientras la app está abierta, aunque sea solo en el ícono junto al reloj.">
+  <SettingsGroup title="Atajos" description="Funcionan desde cualquier programa mientras la app está abierta, aunque sea solo en {trayPlace()}.">
     {#each shortcuts as id (id)}
       <SettingsCard icon={hotkeyNames[id].icon} title={hotkeyNames[id].title} description={hotkeyNames[id].text}><ShortcutField {id} /></SettingsCard>
     {/each}

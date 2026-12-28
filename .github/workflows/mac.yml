@@ -1,0 +1,93 @@
+# Arma el .dmg para probar en una Mac. No publica nada: los archivos quedan 14 días en la página de la corrida.
+# Se usa con "Run workflow" o subiendo una rama que empiece con mac/. Ver docs/mac.md.
+name: mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['mac/**']
+
+permissions: {}
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  armar:
+    strategy:
+      fail-fast: false
+      matrix:
+        # A veces GitHub no tiene Macs con chip Apple libres y cancela la espera. Cada máquina arma las dos versiones,
+        # así alcanza con que responda una.
+        sistema: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run electron:install
+      - run: npm run dist:mac -- dmg --arm64 --x64
+      - name: Comprobar la firma ad-hoc
+        run: |
+          for app in dist/mac*/Recortito.app; do
+            echo "$app"
+            codesign --verify --deep --strict "$app"
+            lipo -archs "$app/Contents/MacOS/Recortito"
+          done
+      # Se suben antes de las pruebas: si una falla, el .dmg igual se puede bajar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Recortito-chip-Apple-${{ matrix.sistema }}
+          path: dist/*-arm64.dmg
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Recortito-Intel-${{ matrix.sistema }}
+          path: dist/*-x64.dmg
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Abrir la app desde el .dmg
+        run: |
+          case "$(uname -m)" in arm64) arq=arm64 ;; *) arq=x64 ;; esac
+          hdiutil attach -nobrowse -mountpoint /tmp/recortito dist/*-"$arq".dmg
+          cp -R /tmp/recortito/Recortito.app /tmp/Recortito.app
+          hdiutil detach /tmp/recortito
+          open /tmp/Recortito.app
+          sleep 15
+          mkdir -p prueba
+          screencapture -x prueba/pantalla.png || echo '::warning::No se pudo fotografiar la pantalla'
+          cp "$HOME/Library/Application Support/Recortito/logs/recortito.log" prueba/ 2>/dev/null || echo 'Sin registro de errores'
+          pgrep -fl 'Recortito.app/Contents/MacOS/Recortito'
+      # Con una pantalla inventada: solo para ver la interfaz con el material y los íconos de macOS
+      - name: Fotografiar la interfaz
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          pkill -f Recortito.app/Contents/MacOS/Recortito || true
+          node tests/e2e/fotos-mac.mjs out /tmp/recortito-fotos prueba/fotos
+      - if: always()
+        run: npm run check
+      # Informa, pero no frena: varias pruebas del editor suponen la escala y la velocidad de Windows. Ver docs/mac.md
+      - if: always()
+        continue-on-error: true
+        run: npm test
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: prueba-${{ matrix.sistema }}
+          path: prueba
+          if-no-files-found: ignore
+          retention-days: 14

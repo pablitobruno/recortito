@@ -1,5 +1,5 @@
 import { mount } from 'svelte'
-import { applyLook } from '../common'
+import { applyLook, trayPlace } from '../common'
 import App from './App.svelte'
 import { watchClipboard } from '../editor/stage'
 import { clipboardStamp } from './lib/actions.svelte'
@@ -19,6 +19,6 @@ try {
   const p = document.createElement('p')
   p.className = 'selectable'
   p.style.padding = '64px 24px'
-  p.textContent = `No se pudo abrir la ventana: ${messageOf(e)} Cerrala y volvé a abrirla desde el ícono junto al reloj.`
+  p.textContent = `No se pudo abrir la ventana: ${messageOf(e)} Cerrala y volvé a abrirla desde ${trayPlace()}.`
   target.append(p)
 }

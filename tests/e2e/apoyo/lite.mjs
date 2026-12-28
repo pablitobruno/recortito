@@ -14,19 +14,19 @@ export async function until(fn, ms = 5000) {
   }
 }
 
-export async function launch(out, tmp, { screen = '1920x1200@1.25', theme = 'dark', settings = {}, ud: again, scale = 1.25 } = {}) {
+export async function launch(out, tmp, { screen = '1920x1200@1.25', theme = 'dark', settings = {}, ud: again, scale = 1.25, /** A la vista, para fotografiar la ventana del sistema. Solo en máquinas de prueba. */ visible = false } = {}) {
   mkdirSync(tmp, { recursive: true })
   const ud = again ?? mkdtempSync(join(tmp, 'ud-')), files = join(ud, 'capturas')
   if (!again) writeFileSync(join(ud, 'settings.json'), JSON.stringify({ v: 1, welcomed: true, output: { folder: files, template: 'Captura {fecha} {hora}' }, direct: ['save'], ...settings, ui: { theme, ...settings.ui } }))
-  const env = { ...process.env, RECORTITO_USERDATA: ud, RECORTITO_FAKE_SCREEN: screen, RECORTITO_OFFSCREEN: '1' }
+  const env = { ...process.env, RECORTITO_USERDATA: ud, RECORTITO_FAKE_SCREEN: screen, RECORTITO_OFFSCREEN: visible ? '0' : '1' }
   delete env.ELECTRON_RUN_AS_NODE
-  const app = await _electron.launch({ executablePath: electronPath, args: [resolve(out, 'main/index.js'), '--hidden', `--force-device-scale-factor=${scale}`], env })
+  const app = await _electron.launch({ executablePath: electronPath, args: [resolve(out, 'main/index.js'), '--hidden', ...(visible ? [] : [`--force-device-scale-factor=${scale}`])], env })
   const errors = []
   app.on('window', p => {
     p.on('pageerror', e => errors.push(`${p.url()} ${e.message}`))
     p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning')) errors.push(`${p.url()} ${m.text()}`) })
   })
-  app.process().stderr.on('data', d => { const s = String(d).trim(); /* de Chromium, "[pid:hora:ERROR:…]" */ if (/error/i.test(s) && !/^\[\d+:.*(gpu|cache)/i.test(s)) errors.push(s.slice(0, 400)) })
+  app.process().stderr.on('data', d => { const s = String(d).trim(); /* de Chromium, "[pid:hora:ERROR:…]" */ if (/error/i.test(s) && !/^\[\d+:.*(gpu|cache|\/gl\/)/i.test(s)) errors.push(s.slice(0, 400)) })
   const main = (fn, arg) => app.evaluate(fn, arg)
   await until(() => main(() => Boolean(globalThis.__app)))
   await main(({ clipboard, shell }) => {

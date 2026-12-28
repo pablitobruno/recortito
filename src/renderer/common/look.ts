@@ -1,5 +1,6 @@
 import type { Look } from '../../shared/types'
 import { call, on } from './api'
+import { useSymbols } from './symbols'
 import './tokens.css'
 import './base.css'
 
@@ -43,8 +44,12 @@ export async function applyLook(): Promise<() => void> {
     console.error('No se pudo leer el aspecto del sistema; se usa uno básico.', e)
     if (!fresher) setLook(fallback())
   }
+  if (platform() === 'darwin') try { useSymbols(await call('app:symbols')) } catch (e) { console.error('No se pudieron leer los íconos del sistema; se usan los propios.', e) }
   return off
 }
 
-/** Solo para textos que cambian por sistema (nombres de teclas). El estilo se resuelve con variables CSS. */
+/** Para textos que cambian por sistema (nombres de teclas) y para la estructura de la ventana. Colores, medidas y formas se resuelven con variables CSS. */
 export const platform = (): Platform => document.documentElement.dataset.platform === 'darwin' ? 'darwin' : 'win32'
+
+/** Dónde queda la app cuando se cierra la ventana. */
+export const trayPlace = (): string => platform() === 'darwin' ? 'el ícono de la barra de menús' : 'el ícono junto al reloj'

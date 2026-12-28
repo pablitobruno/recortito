@@ -38,3 +38,10 @@ export function parseChangelog(md: string): ReleaseNote[] {
   }
   return out
 }
+
+const WINDOWS_ONLY = /\bWindows\b|\bWin \+|\bImpr Pant\b/
+
+/** Lo que nombra a Windows o a sus teclas no existe en macOS. */
+export const forMac = (notes: readonly ReleaseNote[]): ReleaseNote[] => notes.map(n => ({
+  ...n, secciones: n.secciones.map(s => ({ ...s, items: s.items.filter(i => !WINDOWS_ONLY.test(i)) })).filter(s => s.items.length)
+}))

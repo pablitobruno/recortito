@@ -22,6 +22,14 @@ describe('aspecto', () => {
       expect(contrast(a.text, dark ? '#202020' : '#f3f3f3')).toBeGreaterThanOrEqual(4.5)
     }
   })
+  it('en macOS los botones llevan el mismo color en claro y oscuro, y también se lee', () => {
+    for (const base of ['#007aff', '#ffff00', '#000000', '#ffffff', '#ff9500', '#8e8e93']) for (const dark of [true, false]) {
+      const a = accentFor(derivePalette(base), dark, true)
+      expect(a.fill).toBe(accentFor(derivePalette(base), !dark, true).fill)
+      expect(contrast(a.fill, a.on)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(a.text, dark ? '#202020' : '#f3f3f3')).toBeGreaterThanOrEqual(4.5)
+    }
+  })
   it('solo usa materiales desde la compilación 22621', () => {
     expect(['10.0.19045', '10.0.22000', '10.0.22621', '10.0.26300'].map(r => supportsMaterials('win32', r))).toEqual([false, false, true, true])
     expect(supportsMaterials('darwin', '25.0.99999')).toBe(false)

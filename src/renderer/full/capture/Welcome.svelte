@@ -1,12 +1,15 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { Button, Icon, Kbd, ProgressBar, SettingsCard, SettingsGroup, Toggle, acceleratorText, call, platform, type IconRole } from '../../common'
+  import { Button, Icon, Kbd, ProgressBar, SettingsCard, SettingsGroup, Toggle, acceleratorText, call, platform, trayPlace, type IconRole } from '../../common'
   import type { HotkeyId } from '../../../shared/types'
   import ShortcutField from '../shell/ShortcutField.svelte'
   import icon from '../assets/icon-large.png'
   import { app } from '../lib/app.svelte'
   import { attempt, fail } from '../lib/notice.svelte'
+  import { useBar } from '../lib/chrome.svelte'
   import { ownedByWindows } from '../../../shared/windows-keys'
+
+  useBar(() => ({ title: '', alone: true }))
 
   const SECONDS = 10
   type Check = 'idle' | 'waiting' | 'ok' | 'missing'
@@ -26,10 +29,10 @@
   /** Windows se quedó con ella y todavía no se eligió reemplazarla. */
   const canReplace = $derived(ofWindows && !app.settings.replaceWindows)
 
-  const faces: { id: HotkeyId; icon: IconRole; title: string; text: string }[] = [
-    { id: 'lite', icon: 'capture', title: 'Lite', text: 'Congela la pantalla con una barra arriba de todo. Elegís qué capturar, lo marcás y lo copiás, sin salir de lo que estabas haciendo.' },
+  const faces: { id: HotkeyId; icon: IconRole; title: string; text: string }[] = $derived([
+    { id: 'lite', icon: 'capture', title: 'Lite', text: `Congela la pantalla con una barra ${windows ? 'arriba de todo' : 'abajo'}. Elegís qué capturar, lo marcás y lo copiás, sin salir de lo que estabas haciendo.` },
     { id: 'full', icon: 'edit', title: 'Completa', text: 'Es esta ventana: todas las herramientas de edición, el historial con búsqueda, los enlaces para compartir y la configuración.' }
-  ]
+  ])
 
   async function test(): Promise<void> {
     const mine = ++turn
@@ -87,16 +90,16 @@
       <div class="body" aria-live="polite">
         {#if !lite?.accelerator}
           <h2 class="t-strong" id="prueba">Elegí un atajo para capturar</h2>
-          <p class="t-secondary">Sin uno, solo podés empezar desde esta ventana o desde el ícono junto al reloj.</p>
+          <p class="t-secondary">Sin uno, solo podés empezar desde esta ventana o desde {trayPlace()}.</p>
         {:else if check === 'ok'}
           <h2 class="t-strong" id="prueba">{keys} funciona</h2>
-          <p class="t-secondary">Usalo cuando quieras: {app.info.name} queda abierta en el ícono junto al reloj.</p>
+          <p class="t-secondary">Usalo cuando quieras: {app.info.name} queda abierta en {trayPlace()}.</p>
         {:else if check === 'waiting'}
           <h2 class="t-strong" id="prueba">Apretá {keys} ahora</h2>
           <p class="t-secondary">Es solo una prueba, no se captura nada. {left > 0 ? `Quedan ${left} s.` : 'Terminando…'}</p>
           <div class="progress"><ProgressBar value={(left / SECONDS) * 100} label="Tiempo para apretar la tecla" /></div>
         {:else if check === 'missing' || lite.state !== 'ok'}
-          <h2 class="t-strong" id="prueba">{lite.state === 'ok' ? `${keys} no llegó` : `${ownedByWindows(lite.accelerator) ? 'Windows' : 'Otro programa'} ya usa ${keys}`}</h2>
+          <h2 class="t-strong" id="prueba">{lite.state === 'ok' ? `${keys} no llegó` : `${windows && ownedByWindows(lite.accelerator) ? 'Windows' : 'Otro programa'} ya usa ${keys}`}</h2>
           {#if canReplace}
             <p class="t-secondary">
               Windows suele usar ese atajo para sus propias capturas. {app.info.name} puede intentar quedarse con él, y con los demás que Windows usa para capturar, mientras está abierta. No cambia la
@@ -114,7 +117,7 @@
           {/if}
         {:else}
           <h2 class="t-strong" id="prueba">Comprobá que {keys} llegue</h2>
-          <p class="t-secondary">A veces Windows u otro programa se quedan con la tecla. Son unos segundos.</p>
+          <p class="t-secondary">A veces {windows ? 'Windows' : 'macOS'} u otro programa se quedan con la tecla. Son unos segundos.</p>
         {/if}
         {#if choosing || !lite?.accelerator}<div class="field"><ShortcutField id="lite" onset={changed} /></div>{/if}
         {#if check !== 'waiting'}
@@ -146,7 +149,7 @@
 
 <style>
   .all { height: 100%; display: flex; flex-direction: column; }
-  .page { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; padding: 28px 36px 24px; margin-inline-end: 2px; }
+  .page { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; padding: var(--page-top, 28px) 36px 24px; margin-inline-end: 2px; }
   .page:focus-visible { outline-offset: -4px !important; }
   .inner { max-width: 760px; margin: 0 auto; container-type: inline-size; }
   header { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-5); }

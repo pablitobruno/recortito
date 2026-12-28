@@ -1,7 +1,7 @@
 // Comprobación de lo que mandan las páginas. Cada `Check` devuelve un valor nuevo con solo los campos conocidos.
 import type { Doc, Obj, Pt, Rect } from '../../shared/doc'
 import type { CallName, Calls } from '../../shared/ipc'
-import type { Action, CaptureDraft, CaptureMeta, CaptureMode, CaptureRequest, HistoryQuery, HotkeyId, Pixels } from '../../shared/types'
+import type { Action, CaptureDraft, CaptureMeta, CaptureMode, CaptureRequest, HistoryQuery, HotkeyId, Pixels, MenuCan } from '../../shared/types'
 import { MAX_AREA, MAX_SIDE } from '../platform/pixels'
 
 export type Check<T> = (v: unknown, at: string) => T
@@ -91,7 +91,7 @@ const patch: Check<Parameters<Calls['settings:set']>[0]> = (v, at) => {
 type Checks<A extends unknown[]> = { [I in keyof A]: Check<A[I]> }
 /** Una entrada por canal y una comprobación por argumento: si falta alguna, no compila. */
 export const args: { [K in CallName]: Checks<Parameters<Calls[K]>> } = {
-  'app:info': [], 'app:news': [], 'app:look': [], 'app:open-external': [str(4000)], 'app:show-file': [str(4000)], 'app:pick-folder': [], 'app:open-full': [], 'app:quit': [], 'app:leaving': [oneOf('checking', 'asking', 'go', 'stay')], 'app:at-risk': [list(id, 10_000)],
+  'app:info': [], 'app:news': [], 'app:look': [], 'app:symbols': [], 'app:menu': [obj<MenuCan>({ save: bool, undo: bool, redo: bool })], 'app:open-external': [str(4000)], 'app:show-file': [str(4000)], 'app:pick-folder': [], 'app:open-full': [], 'app:quit': [], 'app:leaving': [oneOf('checking', 'asking', 'go', 'stay')], 'app:at-risk': [list(id, 10_000)],
   'clipboard:text': [str(5_000_000)], 'clipboard:stamp': [],
   'settings:get': [], 'settings:set': [patch],
   'hotkeys:status': [], 'hotkeys:suspend': [bool], 'hotkeys:set': [hotkey, nullable(str(80))], 'hotkeys:test': [nullable(hotkey)],

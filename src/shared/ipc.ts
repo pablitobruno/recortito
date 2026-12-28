@@ -1,8 +1,8 @@
 import type { Doc } from './doc'
 import type { DeepPartial, Settings } from './settings'
 import type {
-  Action, ActionResult, AppInfo, CaptureDraft, CaptureFull, CaptureRef, CaptureRequest, FullSection, HistoryItem,
-  HistoryQuery, HotkeyId, HotkeyStatus, Leaving, AtRisk, Look, OverlayBegin, PinState, Pixels, Recognition, ReleaseNote, ToastData, UpdateState, UploadHost
+  Action, ActionResult, AppInfo, CaptureDraft, CaptureFull, CaptureRef, CaptureRequest, FullCommand, FullSection, MenuCan, HistoryItem,
+  HistoryQuery, HotkeyId, HotkeyStatus, Leaving, AtRisk, Look, OverlayBegin, PinState, Pixels, Recognition, ReleaseNote, Symbols, ToastData, UpdateState, UploadHost
 } from './types'
 
 /** Llamadas de un renderer al proceso principal. Todas devuelven una promesa. */
@@ -10,6 +10,9 @@ export interface Calls {
   'app:info': () => AppInfo
   'app:news': () => ReleaseNote[]
   'app:look': () => Look
+  /** Íconos del sistema, solo en macOS. */
+  'app:symbols': () => Symbols
+  'app:menu': (can: MenuCan) => void
   /** Solo http/https y ms-settings conocidos; el resto se rechaza. */
   'app:open-external': (url: string) => void
   'app:show-file': (path: string) => void
@@ -121,6 +124,8 @@ export interface Events {
   'overlay:end': { session: string }
   'full:go': { section: FullSection; captureId?: string }
   'full:active': boolean
+  'full:command': FullCommand
+  'full:fullscreen': boolean
   /** La app se está por cerrar: ¿se perdería algo? */
   'full:leave': null
   /** Una captura quedó sin destino y solo está en memoria: espera en el editor. Ya viene retenida. */

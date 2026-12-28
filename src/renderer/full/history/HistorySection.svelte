@@ -2,16 +2,21 @@
   import { tick } from 'svelte'
   import { Button, Dialog, EmptyState, IconButton, InfoBar, Menu, MenuItem, MenuSeparator, ProgressBar, Select, call, dayLabel, type IconRole } from '../../common'
   import type { HistoryItem } from '../../../shared/types'
+  import { isTyping } from '../../editor/tools'
   import HistoryCard from './HistoryCard.svelte'
   import TagDialog from './TagDialog.svelte'
   import { app } from '../lib/app.svelte'
   import { copyText, openLink, run, showFile, shoot } from '../lib/actions.svelte'
   import { clock } from '../lib/clock.svelte'
   import { layoutGrid, moveIn, visibleRows } from '../lib/grid'
+  import { isMac, useBar } from '../lib/chrome.svelte'
   import { history } from '../lib/history.svelte'
+  import Group from '../shell/mac/Group.svelte'
   import { attempt, notify } from '../lib/notice.svelte'
   import { session } from '../lib/session.svelte'
 
+  // En macOS el título, los botones y lo que se hace con las elegidas van en la barra de herramientas, que tapa el borde de arriba
+  const mac = isMac(), UNDER = mac ? 52 : 0
   const GAP = 8, MARGIN = 400
   let scroller = $state<HTMLElement>()
   let list = $state<HTMLElement>()
@@ -64,7 +69,7 @@
     const row = grid.rows.find(r => r.kind === 'cards' && index >= r.first && index < r.first + r.items.length)
     if (row && scroller) {
       const from = row.top + offset
-      if (from < scroller.scrollTop + 8) scroller.scrollTop = from - 48
+      if (from < scroller.scrollTop + UNDER + 8) scroller.scrollTop = from - UNDER - 48
       else if (from + row.height > scroller.scrollTop + height) scroller.scrollTop = from + row.height - height + 8
       top = scroller.scrollTop
     }
@@ -73,11 +78,11 @@
   }
   function onkeydown(e: KeyboardEvent): void {
     if (e.defaultPrevented) return
-    const ctrl = e.ctrlKey || e.metaKey, item = items[current]
+    const ctrl = mac ? e.metaKey : e.ctrlKey || e.metaKey, item = items[current]
     const act = (fn: () => unknown): void => { e.preventDefault(); void fn() }
     if (ctrl && e.key.toLowerCase() === 'a') { act(() => history.selectAll()); return }
     if (e.key === 'Escape' && picked.size) { act(() => history.clearSelection()); return }
-    if (e.key === 'Delete' && (picked.size || item)) { act(() => { removing = picked.size ? [...picked] : [item!.id] }); return }
+    if ((e.key === 'Delete' || mac && e.key === 'Backspace') && (picked.size || item)) { act(() => { removing = picked.size ? [...picked] : [item!.id] }); return }
     // Lo que sigue es de la tarjeta con el foco, no de sus botones.
     if (!(e.target instanceof HTMLElement) || !e.target.dataset.index) return
     if (e.key === ' ' && item) { act(() => check(item, current, e.shiftKey)); return }
@@ -104,45 +109,84 @@
     if (text) await copyText(text, 'Texto copiado')
     else notify({ kind: 'info', text: 'Esta captura ya no tiene texto guardado. Abrila y usá «Texto» para leerlo de nuevo.' })
   })
+  const count = $derived(picked.size === 1 ? '1 seleccionada' : `${picked.size} seleccionadas`)
+  useBar(() => ({ title: 'Historial', ...(picked.size ? { subtitle: count, alone: true } : {}), actions: picked.size ? choice : options }))
   const openMenu = (item: HistoryItem, at: { x: number; y: number }, index: number): void => { current = index; menu = { item, at } }
 </script>
 
 <!-- En una ventana angosta los textos no entran en la barra. -->
 {#snippet act(icon: IconRole, text: string, onclick: () => void)}
-  {#if width < 760}<IconButton {icon} label={text} {onclick} />{:else}<Button variant="subtle" {icon} {onclick}>{text}</Button>{/if}
+  {#if mac || width < 760}<IconButton {icon} label={text} {onclick} />{:else}<Button variant="subtle" {icon} {onclick}>{text}</Button>{/if}
 {/snippet}
 
+{#snippet acts()}
+  {#if picked.size === 1}
+    {const id = $derived([...picked][0]!)}
+    {@render act('edit', 'Abrir', () => { history.clearSelection(); void session.open(id) })}
+    {@render act('copy', 'Copiar', () => void run(id, 'copy'))}
+    {@render act('save-as', 'Guardar como', () => void run(id, 'save-as'))}
+  {/if}
+  {@render act('tag', 'Etiquetas', () => { tagging = chosen })}
+  {@render act('delete', 'Eliminar', () => { removing = [...picked] })}
+{/snippet}
+{#snippet drop()}<IconButton icon="dismiss" label="Quitar la selección" shortcut="Escape" onclick={() => history.clearSelection()} />{/snippet}
+{#snippet choice()}
+  <!-- Está afuera de la grilla, pero sus teclas valen igual. -->
+  <div class="choice" role="toolbar" tabindex="-1" aria-label="Capturas seleccionadas" {onkeydown}>
+    <Group>{@render acts()}</Group>
+    <Group>{@render drop()}</Group>
+  </div>
+{/snippet}
+{#snippet more()}
+  <Menu label="Más opciones del historial" placement="bottom-end">
+    {#snippet trigger(props)}<IconButton {...props} icon="more" label="Más opciones" />{/snippet}
+    <MenuItem icon="check" label="Seleccionar todo" shortcut="CommandOrControl+A" disabled={!items.length} onclick={() => void history.selectAll()} />
+    <MenuSeparator />
+    <MenuItem icon="delete" label="Vaciar el historial" danger onclick={() => { clearing = true }} />
+  </Menu>
+{/snippet}
+{#snippet options()}
+  {#if items.length || filtered}
+    <Group>
+      {#if history.tags.length}
+        <Menu label="Filtrar por etiqueta" placement="bottom-end">
+          {#snippet trigger(props)}<IconButton {...props} icon="tag" label={history.tag ? `Filtrar por etiqueta: ${history.tag}` : 'Filtrar por etiqueta'} pressed={!!history.tag} />{/snippet}
+          <MenuItem label="Todas las etiquetas" checked={!history.tag} radio onclick={() => history.filter('')} />
+          <MenuSeparator />
+          {#each history.tags as t (t)}<MenuItem label={t} checked={history.tag === t} radio onclick={() => history.filter(t)} />{/each}
+        </Menu>
+      {/if}
+      {@render more()}
+    </Group>
+  {/if}
+{/snippet}
+
+<!-- Edición > Copiar elegido con el mouse, en macOS. Con ⌘C ya respondió la tarjeta. -->
+<svelte:document oncopy={() => {
+  if (!mac || isTyping(document.activeElement) || getSelection()?.toString() || document.querySelector('dialog[open]')) return
+  const at = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.index : undefined
+  const id = at !== undefined ? items[Number(at)]?.id : picked.size === 1 ? [...picked][0] : undefined
+  if (id) void run(id, 'copy')
+}} />
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section class="page" aria-label="Historial" bind:this={scroller} bind:clientHeight={height} onscroll={() => { top = scroller?.scrollTop ?? 0 }} {onkeydown}>
-  <!-- Se apoya sobre el título y no empuja la grilla al empezar a elegir. -->
-  {#if picked.size}
-    <div class="selection surface" role="toolbar" aria-label="Capturas seleccionadas">
-      <span class="t-strong count">{picked.size === 1 ? '1 seleccionada' : `${picked.size} seleccionadas`}</span>
-      {#if picked.size === 1}
-        {const id = $derived([...picked][0]!)}
-        {@render act('edit', 'Abrir', () => { history.clearSelection(); void session.open(id) })}
-        {@render act('copy', 'Copiar', () => void run(id, 'copy'))}
-        {@render act('save-as', 'Guardar como', () => void run(id, 'save-as'))}
-      {/if}
-      {@render act('tag', 'Etiquetas', () => { tagging = chosen })}
-      {@render act('delete', 'Eliminar', () => { removing = [...picked] })}
-      <IconButton icon="dismiss" label="Quitar la selección" shortcut="Escape" onclick={() => history.clearSelection()} />
-    </div>
+  {#if !mac}
+    <!-- Se apoya sobre el título y no empuja la grilla al empezar a elegir. -->
+    {#if picked.size}
+      <div class="selection surface" role="toolbar" aria-label="Capturas seleccionadas">
+        <span class="t-strong count">{count}</span>
+        {@render acts()}
+        {@render drop()}
+      </div>
   {/if}
   <div class={{ top: true, under: picked.size > 0 }}>
     <h1 class="t-title">Historial</h1>
     {#if history.tags.length}
       <Select label="Filtrar por etiqueta" value={history.tag} options={[{ value: '', label: 'Todas las etiquetas', icon: 'tag' }, ...history.tags.map(t => ({ value: t, label: t, icon: 'tag' as const }))]} onchange={t => history.filter(t)} />
     {/if}
-    {#if items.length || filtered}
-      <Menu label="Más opciones del historial" placement="bottom-end">
-        {#snippet trigger(props)}<IconButton {...props} icon="more" label="Más opciones" />{/snippet}
-        <MenuItem icon="check" label="Seleccionar todo" shortcut="Control+A" disabled={!items.length} onclick={() => void history.selectAll()} />
-        <MenuSeparator />
-        <MenuItem icon="delete" label="Vaciar el historial" danger onclick={() => { clearing = true }} />
-      </Menu>
-    {/if}
+    {#if items.length || filtered}{@render more()}{/if}
   </div>
+  {/if}
 
   {#if !app.settings.history.enabled}
     <div class="alert">
@@ -206,7 +250,7 @@
       <MenuItem icon="copy" label="Copiar la imagen" onclick={() => void run(item.id, 'copy')} />
       {#if item.hasText}<MenuItem icon="text-scan" label="Copiar el texto" onclick={() => void copyFound(item.id)} />{/if}
       <MenuItem icon="save-as" label="Guardar como" onclick={() => void run(item.id, 'save-as')} />
-      {#if item.path}{const path = $derived(item.path)}<MenuItem icon="folder" label="Mostrar en carpeta" onclick={() => void showFile(path)} />{/if}
+      {#if item.path}{const path = $derived(item.path)}<MenuItem icon="folder" label={mac ? 'Mostrar en el Finder' : 'Mostrar en carpeta'} onclick={() => void showFile(path)} />{/if}
       <MenuItem icon="pin" label="Fijar en la pantalla" onclick={() => void run(item.id, 'pin')} />
       <MenuSeparator />
       {#if item.url}
@@ -221,7 +265,7 @@
       {/each}
       <MenuSeparator />
       <MenuItem icon="tag" label="Etiquetas" onclick={() => { tagging = [item] }} />
-      <MenuItem icon="delete" label="Eliminar" shortcut="Delete" danger onclick={() => { removing = [item.id] }} />
+      <MenuItem icon="delete" label="Eliminar" shortcut={mac ? 'Backspace' : 'Delete'} danger onclick={() => { removing = [item.id] }} />
     </Menu>
   {/key}
 {/if}
@@ -239,7 +283,8 @@
 </Dialog>
 
 <style>
-  .page { position: relative; height: 100%; overflow: hidden auto; scrollbar-gutter: stable; padding: 24px 36px 32px; margin-inline-end: 2px; }
+  .choice { display: contents; }
+  .page { position: relative; height: 100%; overflow: hidden auto; scrollbar-gutter: stable; padding: var(--page-top, 24px) var(--page-x, 36px) 32px; scroll-padding-block-start: var(--page-under, 0px); margin-inline-end: 2px; }
   .top { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-block: -4px var(--space-4); }
   h1 { flex: 1; }
   .alert { margin-bottom: var(--space-3); }
@@ -252,5 +297,5 @@
   .day { position: absolute; inset-inline: 0; display: flex; align-items: center; padding-top: 4px; }
   .row { position: absolute; inset-inline: 0; display: flex; gap: 8px; }
   .wait { width: 220px; margin: 80px auto; }
-  @media (width < 700px) { .page { padding: 20px 20px 28px; } }
+  @media (width < 700px) { .page { padding: var(--page-top, 20px) 20px 28px; } }
 </style>

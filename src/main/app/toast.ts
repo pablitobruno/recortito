@@ -82,7 +82,9 @@ export function createToast({ kit, look, display, log }: { kit: WindowKit; look:
       // Si ya está a la vista no salta a otro monitor
       if (!w.isVisible()) area = display().workArea
       const height = Math.round(Math.min(MAX_HEIGHT, Math.max(TOAST.height, wanted)))
-      const want = kit.place({ x: area.x + area.width - TOAST.width - TOAST.margin, y: area.y + area.height - height - TOAST.margin, width: TOAST.width, height })
+      // Donde cada sistema pone sus avisos: arriba en macOS, abajo en Windows
+      const y = process.platform === 'darwin' ? area.y + TOAST.margin : area.y + area.height - height - TOAST.margin
+      const want = kit.place({ x: area.x + area.width - TOAST.width - TOAST.margin, y, width: TOAST.width, height })
       w.setBounds(want)
       // Al cambiar de tamaño, Windows le suma el marco invisible y la ventana queda más grande que lo pedido: se descuenta lo que sobró
       const got = w.getContentBounds(), dx = got.x - want.x, dy = got.y - want.y, dw = got.width - want.width, dh = got.height - want.height

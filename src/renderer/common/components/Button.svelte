@@ -51,7 +51,7 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: none;
     height: var(--tool-size, var(--control-h)); min-width: var(--tool-size, var(--control-h)); padding: 0 var(--control-pad);
-    border: 1px solid; border-color: var(--stroke-top) var(--stroke) var(--stroke-bottom); border-radius: var(--tool-radius, var(--radius-control));
+    border: 1px solid; border-color: var(--stroke-top) var(--stroke-side, var(--stroke)) var(--stroke-bottom); border-radius: var(--tool-radius, var(--button-radius, var(--radius-control)));
     background: var(--control); background-clip: padding-box; color: var(--text-1); white-space: nowrap;
     transition: background-color var(--dur-faster), color var(--dur-faster);
   }

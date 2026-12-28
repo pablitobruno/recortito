@@ -178,9 +178,14 @@ describe('sesión de captura', () => {
   })
   it('sin permiso guía al usuario y no captura', async () => {
     const t = setup()
-    const p = setup({ platform: { ...setupPlatform(), permission: () => 'denied' } })
+    const asked = vi.fn(() => { p.order.push('pedido del sistema') })
+    const p = setup({ platform: { ...setupPlatform(), permission: () => 'denied', requestPermission: asked } })
     await p.s.start({ intent: 'lite', mode: 'region' })
-    expect([p.order, p.s.active(), t.order]).toEqual([['fin', 'permiso'], false, []])
+    expect([p.order, p.s.active(), t.order]).toEqual([['fin', 'pedido del sistema', 'permiso'], false, []])
+    // Con permiso no se vuelve a molestar
+    const ok = setup({ platform: { ...setupPlatform(), requestPermission: asked } })
+    await ok.s.start({ intent: 'lite', mode: 'region' })
+    expect([asked.mock.calls.length, ok.order.includes('permiso')]).toEqual([1, false])
   })
 })
 const setupPlatform = (): SessionDeps['platform'] => ({

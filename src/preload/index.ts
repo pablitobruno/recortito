@@ -3,7 +3,7 @@ import type { Bridge } from '../shared/ipc'
 
 // Las listas son explícitas: un renderer no puede usar canales que no estén acá.
 const calls = new Set([
-  'app:info', 'app:news', 'app:look', 'app:open-external', 'app:show-file', 'app:pick-folder', 'app:open-full', 'app:quit', 'app:leaving', 'app:at-risk', 'clipboard:text', 'clipboard:stamp',
+  'app:info', 'app:news', 'app:look', 'app:symbols', 'app:menu', 'app:open-external', 'app:show-file', 'app:pick-folder', 'app:open-full', 'app:quit', 'app:leaving', 'app:at-risk', 'clipboard:text', 'clipboard:stamp',
   'settings:get', 'settings:set', 'hotkeys:status', 'hotkeys:suspend', 'hotkeys:set', 'hotkeys:test',
   'capture:start', 'overlay:grab-window', 'overlay:painted', 'overlay:cancel', 'overlay:alive', 'overlay:focus', 'overlay:all-monitors', 'overlay:finish', 'overlay:restart',
   'recognize:pixels', 'capture:get', 'capture:hold', 'capture:close', 'capture:update', 'capture:open-file', 'capture:from-clipboard', 'capture:recognize', 'capture:run',
@@ -12,7 +12,7 @@ const calls = new Set([
   'pin:get', 'pin:close', 'pin:zoom', 'pin:opacity', 'pin:copy', 'pin:drag', 'pin:menu', 'toast:get', 'toast:close', 'toast:fit', 'toast:act', 'toast:hold'
 ])
 const events = [
-  'look', 'settings', 'overlay:begin', 'overlay:end', 'full:go', 'full:active', 'full:leave', 'full:keep', 'share:waiting', 'history:changed', 'updates:state', 'hotkeys:status', 'toast:data', 'pin:state'
+  'look', 'settings', 'overlay:begin', 'overlay:end', 'full:go', 'full:active', 'full:command', 'full:fullscreen', 'full:leave', 'full:keep', 'share:waiting', 'history:changed', 'updates:state', 'hotkeys:status', 'toast:data', 'pin:state'
 ]
 
 type Listener = (data: unknown) => void

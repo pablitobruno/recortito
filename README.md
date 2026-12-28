@@ -7,7 +7,7 @@ Capturas de pantalla para Windows y macOS: capturá, anotá, ocultá datos, copi
 **[Descargar para Windows](../../releases)**
 
 > - **Windows 10 y 11 (64 bits):** se desarrolla y se prueba en Windows 11; en Windows 10 todavía no se probó.
-> - **macOS 14.4 o posterior:** todavía no hay descarga. El código existe, pero nunca se ejecutó en una Mac. Ver [docs/mac.md](docs/mac.md).
+> - **macOS 14.4 o posterior:** todavía no hay descarga. La versión existe, pero todavía se está probando. Ver [docs/mac.md](docs/mac.md).
 
 ## Instalar en Windows
 

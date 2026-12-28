@@ -18,15 +18,15 @@
 
 <style>
   .nav {
-    position: relative; display: flex; align-items: center; width: calc(100% - 8px); height: var(--nav-item-h); margin: 2px 4px; border-radius: var(--radius-control);
+    position: relative; display: flex; align-items: center; width: calc(100% - 2 * var(--nav-inline, 4px)); height: var(--nav-item-h); margin: 2px var(--nav-inline, 4px); border-radius: var(--nav-radius, var(--radius-control));
     color: var(--text-1); text-align: start; transition: background-color var(--dur-faster);
   }
   .nav:hover { background: var(--subtle-hover); }
   .nav:active { background: var(--subtle-pressed); }
-  .selected { background: var(--selected); color: var(--selected-text, var(--text-1)); font-weight: var(--nav-weight); }
+  .selected { background: var(--selected); color: var(--nav-on-text, var(--selected-text, var(--text-1))); font-weight: var(--nav-weight); }
   .selected:hover { background: var(--selected-hover); }
   .selected::before { content: ''; position: absolute; left: 0; top: calc(50% - 8px); width: var(--nav-indicator); height: 16px; border-radius: 2px; background: var(--accent-fill); }
-  .ic { position: relative; display: inline-flex; margin: 0 12px; }
+  .ic { position: relative; display: inline-flex; margin: 0 var(--nav-icon-gap, 12px); color: var(--nav-icon, inherit); }
   .text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: 2px; }
   .dot { width: 6px; height: 6px; margin-inline: 8px 12px; border-radius: 50%; background: var(--accent-fill); }
   .compact { justify-content: center; }

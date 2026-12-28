@@ -1,6 +1,7 @@
-/* Un solo juego de nombres para los dos sistemas. Los componentes solo leen variables: nunca preguntan por la plataforma.
+/* Un solo juego de nombres para los dos sistemas. Los componentes comunes solo leen variables: nunca preguntan por la plataforma.
+   Lo único aparte es la estructura de la ventana Completa, que en macOS es otra (full/shell/mac).
    Windows: valores de los recursos de microsoft-ui-xaml (MIT); el acrílico y las sombras son aproximaciones propias.
-   macOS: tipografía de las HIG; colores, radios y sombras son propuesta propia. Lo translúcido que pinta esta hoja es
+   macOS: tipografía, medidas y disposición según las HIG y macOS 26; colores, radios y sombras son aproximaciones propias. Lo translúcido que pinta esta hoja es
    una imitación de respaldo: el material auténtico del sistema solo lo dibuja AppKit. */
 
 :root {
@@ -142,15 +143,15 @@
   --selected: light-dark(rgb(0 0 0 / .11), rgb(255 255 255 / .18)); --selected-hover: light-dark(rgb(0 0 0 / .13), rgb(255 255 255 / .21));
   --tool-on: var(--selected); --tool-on-hover: var(--selected-hover); --tool-on-text: var(--text-1);
 
-  --card: light-dark(#fff, #252528); --layer: light-dark(#fff, #17171a); --smoke: rgb(0 0 0 / .28);
+  --card: light-dark(#f6f6f8, #29292c); --layer: light-dark(#fff, #1e1e20); --smoke: rgb(0 0 0 / .28);
   --solid-base: light-dark(#f5f5f7, #1e1e20); --solid-2: light-dark(#ececef, #1a1a1c); --solid-3: light-dark(#fafafb, #252528); --solid-4: light-dark(#fff, #2c2c2e);
 
   --stroke: light-dark(rgb(0 0 0 / .12), rgb(255 255 255 / .14)); --stroke-2: var(--stroke); --stroke-strong: light-dark(rgb(0 0 0 / .45), rgb(255 255 255 / .5));
-  --stroke-top: transparent; --stroke-bottom: transparent;
-  --card-stroke: light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .08)); --divider: light-dark(rgb(0 0 0 / .12), rgb(255 255 255 / .14));
+  --stroke-top: transparent; --stroke-side: transparent; --stroke-bottom: transparent;
+  --card-stroke: transparent; --divider: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .12));
 
   --success: light-dark(#1a7f37, #4cd964); --success-bg: light-dark(#e3f5e7, #1f3324); --caution: light-dark(#8a5300, #ffd60a); --caution-bg: light-dark(#fff3d6, #3a3118);
-  --critical: light-dark(#961b13, #ffada6); --critical-bg: light-dark(#fdeae8, #3d2322); --info: var(--accent-text); --info-bg: light-dark(#f0f0f3, #2a2a2e);
+  --critical: light-dark(#961b13, #ffada6); --critical-bg: light-dark(#fdeae8, #3d2322); --info: var(--accent-text); --info-bg: light-dark(#f0f0f3, #2f2f33);
   --critical-fill: #c9271d; --on-critical: #fff;
 
   --surface: light-dark(rgb(246 246 248 / .8), rgb(30 30 32 / .8)); --surface-blur: blur(30px) saturate(1.7); --surface-solid: light-dark(#f5f5f7, #2c2c2e);
@@ -159,6 +160,14 @@
   --dialog-bg: light-dark(#f5f5f7, #2c2c2e); --dialog-footer: transparent; --dialog-shadow: 0 0 0 .5px rgb(0 0 0 / .2), 0 24px 60px rgb(0 0 0 / .32);
   --window-tint: light-dark(rgb(246 246 248 / .35), rgb(30 30 32 / .35));
 
+  /* Barra lateral: un panel redondeado dentro de la ventana, de alto completo. El material lo pone el sistema; acá solo un tinte. */
+  --pane-gap: 8px; --pane-radius: 18px; --pane: light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .05));
+  --pane-edge: 0 0 0 .5px light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .16)), 0 2px 14px rgb(0 0 0 / .08);
+  /* Cápsulas de la barra de herramientas */
+  --glass: light-dark(rgb(255 255 255 / .82), rgb(255 255 255 / .09)); --glass-shadow: 0 0 0 .5px light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .18)), 0 1px 10px rgb(0 0 0 / .08);
+  /* Las páginas pasan por debajo de la barra de herramientas */
+  --page-top: 64px; --page-x: 24px; --page-under: 60px;
+
   --focus-outer: color-mix(in srgb, var(--accent-fill) 80%, light-dark(#000, #fff)); --focus-inner: transparent; --focus-w: 3px; --focus-offset: 1px;
 
   /* La fuente del sistema se usa por nombre; su licencia no permite incluirla. */
@@ -166,30 +175,30 @@
   --font-mono: ui-monospace, Menlo, monospace;
   --type-caption: 400 11px/14px var(--font-small);
   --type-body: 400 13px/16px var(--font-text);
-  --type-body-strong: 700 13px/16px var(--font-text);
+  --type-body-strong: 600 13px/16px var(--font-text);
   --type-body-large: 400 15px/20px var(--font-text);
   --type-subtitle: 600 17px/22px var(--font-display);
   --type-title: 600 22px/26px var(--font-display);
   --type-title-large: 600 26px/32px var(--font-display);
 
-  --radius-control: 7px; --radius-card: 12px; --radius-overlay: 14px; --radius-dialog: 14px; --radius-item: 8px;
+  --radius-control: 7px; --button-radius: 14px; --radius-card: 14px; --radius-overlay: 14px; --radius-dialog: 26px; --radius-item: 8px;
   --control-h: 28px; --control-pad: 12px; --icon-button: 28px;
-  --titlebar-h: 52px; --nav-w: 220px; --nav-compact: 60px; --commandbar-h: 52px;
+  --titlebar-h: 52px; --nav-w: 216px; --commandbar-h: 44px;
 
   --bar-h: 52px; --bar-pad: 6px; --bar-radius: 26px; --bar-item: 40px; --bar-item-radius: 20px;
   --bar-top: auto; --bar-bottom: 24px;
   --sep-color: transparent; --sep-margin: 5px;
 
-  --nav-item-h: 32px; --nav-indicator: 0px; --nav-weight: 600;
+  --nav-item-h: 32px; --nav-indicator: 0px; --nav-weight: 600; --nav-inline: 8px; --nav-icon-gap: 9px; --nav-radius: 10px; --nav-icon: var(--accent-text); --nav-on-text: light-dark(color-mix(in srgb, var(--accent-text) 76%, #000), #fff);
   --menu-pad: 5px 0; --menu-item-h: 26px; --menu-item-margin: 0 5px; --menu-inline: 5px;
   --menu-sep-inset: 14px; --menu-ring: 0px;
   --menu-hover: var(--accent-fill); --menu-hover-text: var(--on-accent); --menu-hover-text-2: var(--on-accent); --menu-danger-hover-text: var(--on-accent);
 
-  --group-bg: var(--card); --group-stroke: var(--card-stroke); --group-radius: 12px; --group-gap: 0px;
-  --setting-min-h: 48px; --setting-pad: 10px; --setting-bg: transparent; --setting-stroke: transparent; --setting-between: var(--divider);
-  --setting-radius: 0px;
+  --group-bg: var(--card); --group-stroke: transparent; --group-radius: 14px; --group-gap: 0px;
+  --setting-min-h: 44px; --setting-pad: 8px; --setting-bg: transparent; --setting-stroke: transparent; --setting-between: transparent;
+  --setting-radius: 0px; --setting-icon: none; --setting-inset: 0px; --setting-line: var(--divider);
 
-  --toggle-w: 40px; --toggle-h: 22px; --toggle-knob: 18px; --toggle-knob-hover: 18px; --toggle-knob-press: 21px;
+  --toggle-w: 42px; --toggle-h: 20px; --toggle-knob: 16px; --toggle-knob-w: 25px; --toggle-knob-hover: 16px; --toggle-knob-press: 28px;
   --toggle-off: light-dark(rgb(0 0 0 / .18), rgb(255 255 255 / .22)); --toggle-off-stroke: transparent; --toggle-dot: #fff; --toggle-dot-on: #fff;
   --toggle-dot-shadow: 0 1px 3px rgb(0 0 0 / .3); --toggle-text: none;
   --check-size: 16px; --check-radius: 5px;
@@ -204,7 +213,10 @@
   --segment-bg: light-dark(rgb(0 0 0 / .07), rgb(255 255 255 / .1)); --segment-stroke: transparent; --segment-on: light-dark(#fff, rgb(255 255 255 / .24)); --segment-on-stroke: transparent;
   --segment-indicator: 0px; --segment-radius: 14px; --segment-pad: 2px; --segment-shadow: 0 1px 3px rgb(0 0 0 / .16);
 
-  --dialog-actions: 0 0 auto; --dialog-dir: row-reverse; --dialog-divider: transparent;
+  --dialog-actions: 1 1 0; --dialog-dir: row-reverse; --dialog-divider: transparent; --dialog-pad: 20px;
+
+  /* Los atajos se escriben sin teclas dibujadas, como en los menús */
+  --key-bg: transparent; --key-stroke: transparent; --key-min: 0px; --key-pad: 0px; --key-gap: 1px; --key-text: var(--text-2); --key-font: var(--type-body);
 
   --dur-faster: 90ms; --dur-fast: 120ms; --dur-normal: 260ms; --dur-slow: 320ms;
   --ease-in: cubic-bezier(.2, .8, .2, 1); --ease-point: cubic-bezier(.2, .8, .2, 1);
@@ -213,9 +225,11 @@
 
 @media (prefers-contrast: more) {
   :root[data-platform=darwin] {
-    --stroke: light-dark(rgb(0 0 0 / .55), rgb(255 255 255 / .6)); --divider: var(--stroke); --card-stroke: var(--stroke); --field-stroke: var(--stroke);
+    --stroke: light-dark(rgb(0 0 0 / .55), rgb(255 255 255 / .6)); --divider: var(--stroke); --card-stroke: var(--stroke); --field-stroke: var(--stroke); --stroke-top: var(--stroke); --stroke-side: var(--stroke); --stroke-bottom: var(--stroke);
     --surface-stroke: var(--stroke); --text-2: var(--text-1); --text-3: var(--text-1);
-    --selected: light-dark(rgb(0 0 0 / .22), rgb(255 255 255 / .32));
+    --selected: light-dark(rgb(0 0 0 / .22), rgb(255 255 255 / .32)); --selected-hover: light-dark(rgb(0 0 0 / .26), rgb(255 255 255 / .34)); --nav-on-text: var(--text-1); --nav-icon: var(--text-1);
+    --glass-shadow: 0 0 0 1px var(--stroke); --pane-edge: 0 0 0 1px var(--stroke); --group-stroke: var(--stroke);
+    --toggle-off-stroke: var(--stroke); --segment-stroke: var(--stroke); --segment-on-stroke: var(--stroke);
   }
 }
 

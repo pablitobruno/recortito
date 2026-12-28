@@ -18,7 +18,7 @@ const names = ['Panel de ventas', 'Correo: factura', 'Mapa de entregas', 'Editor
 await seed(a, names.map((title, i) => ({ title, hue: i * 37, daysAgo: [9, 9, 4, 4, 4, 1, 1, 0, 0, 0][i], w: i === 8 ? 500 : 1200, h: i === 8 ? 1400 : 760, app: 'Programa' })))
 const [id] = await seed(a, [{ title: 'Panel de ventas', objs }])
 await a.main((_, id) => { globalThis.__app.captures.tag(id, ['trabajo']) }, id)
-const go = async name => { await page.locator('nav').getByRole('button', { name }).click(); await sleep(350) }
+const go = async name => { await page.locator('nav').getByRole('button', { name: new RegExp(`^${name}`) }).click(); await sleep(350) }
 const shot = async name => { if (name.includes(filter)) await page.screenshot({ path: join(dir, `${name}.png`) }) }
 
 for (const t of ['light', 'dark']) {

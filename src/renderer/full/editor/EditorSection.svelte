@@ -9,6 +9,7 @@
   import StatusBar from './StatusBar.svelte'
   import TextPanel from './TextPanel.svelte'
   import { app } from '../lib/app.svelte'
+  import { isMac } from '../lib/chrome.svelte'
   import { run, shoot } from '../lib/actions.svelte'
   import { openNew, session } from '../lib/session.svelte'
 
@@ -36,6 +37,8 @@
   }
 
   function onkeydown(e: KeyboardEvent): void {
+    // ⌃⌘S muestra u oculta la barra lateral
+    if (isMac() && e.ctrlKey) return
     const id = session.id
     if (!visible || !id || !(e.ctrlKey || e.metaKey) || e.altKey || e.defaultPrevented) return
     const k = e.key.toLowerCase()
@@ -71,7 +74,7 @@
 
 <section class="editor" aria-label="Editor" bind:clientWidth={width}>
   {#if full}
-    <CommandBar {width} />
+    <CommandBar {width} {visible} />
     <PropertyBar {width} />
     {#if session.save === 'error'}
       <div class="alert">

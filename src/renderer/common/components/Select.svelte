@@ -36,7 +36,7 @@
   <button>
     {#if current?.icon}<Icon name={current.icon} />{/if}
     <span class="value">{current?.label ?? ''}</span>
-    <span class="chev"><Icon name="chevron-down" /></span>
+    <span class="chev"><Icon name="popup" /></span>
   </button>
   {#each options as o (o.value)}
     <option value={String(o.value)} selected={o.value === value} disabled={o.disabled}>
@@ -49,8 +49,8 @@
 <style>
   .select, .select::picker(select) { appearance: base-select; }
   .select {
-    height: var(--tool-size, var(--control-h)); min-width: 0; max-width: 100%; padding: 0 var(--control-pad); border: 1px solid; border-color: var(--stroke-top) var(--stroke) var(--stroke-bottom);
-    border-radius: var(--tool-radius, var(--radius-control)); background: var(--control); background-clip: padding-box; color: var(--text-1);
+    height: var(--tool-size, var(--control-h)); min-width: 0; max-width: 100%; padding: 0 var(--control-pad); border: 1px solid; border-color: var(--stroke-top) var(--stroke-side, var(--stroke)) var(--stroke-bottom);
+    border-radius: var(--tool-radius, var(--button-radius, var(--radius-control))); background: var(--control); background-clip: padding-box; color: var(--text-1);
     transition: background-color var(--dur-faster); text-align: start;
   }
   .select::picker-icon { display: none; }

@@ -20,6 +20,7 @@ window.pushLook = l => { for (const f of listeners) f({ ...look, ...l }) }
 window.bridge = {
   call: async (name: string) => {
     if (name === 'app:look' && !q.has('fail')) return look
+    if (name === 'app:symbols') return {} // Fuera de una Mac no hay símbolos: se usan los dibujos propios
     throw new Error(`La galería no responde ${name}`)
   },
   on: (_: string, fn: (l: Look) => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }

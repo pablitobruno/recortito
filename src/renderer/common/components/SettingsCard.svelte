@@ -36,19 +36,21 @@
 </div>
 
 <style>
-  .setting { container-type: inline-size; background: var(--setting-bg); background-clip: padding-box; border: 1px solid var(--setting-stroke); border-radius: var(--setting-radius); }
+  .setting { position: relative; container-type: inline-size; background: var(--setting-bg); background-clip: padding-box; border: 1px solid var(--setting-stroke); border-radius: var(--setting-radius); }
   .setting + :global(.setting) { border-top-color: var(--setting-between); }
+  /* En macOS, una línea fina que no llega al borde del grupo. */
+  .setting + :global(.setting)::before { content: ''; position: absolute; inset: -1px 16px auto; height: 1px; background: var(--setting-line, transparent); }
   .row { display: flex; align-items: center; gap: var(--space-2) var(--space-5); width: 100%; min-height: calc(var(--setting-min-h) - 2px); padding: var(--setting-pad) 16px; text-align: start; border-radius: inherit; }
   .link { transition: background-color var(--dur-faster); }
   .link:hover { background-color: var(--subtle-hover); }
   .link:active { background-color: var(--subtle-pressed); }
-  .ic { display: inline-flex; margin-inline-start: 2px; }
+  .ic { display: var(--setting-icon, inline-flex); margin-inline-start: 2px; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
   .control { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); min-width: 0; }
   .below { padding: 0 16px var(--space-4); }
   @container (width < 476px) {
     .row:has(> .control) { flex-wrap: wrap; }
     .row:has(> .control) .control { flex: 1 0 100%; justify-content: flex-start; }
-    .row:has(> .ic) .control { padding-inline-start: calc(var(--icon-l) + 2px + var(--space-5)); }
+    .row:has(> .ic) .control { padding-inline-start: var(--setting-inset, calc(var(--icon-l) + 2px + var(--space-5))); }
   }
 </style>
