@@ -1,5 +1,18 @@
 # Registro de cambios
 
+## [0.2.0](https://github.com/pablitobruno/recortito/compare/v0.1.1...v0.2.0) (2026-12-28)
+
+
+### Novedades
+
+* Recortito también está para Mac, con chip Apple o Intel, desde macOS 14.4 ([7061bff](https://github.com/pablitobruno/recortito/commit/7061bfff699a1e39fc578ac8bb4a4cad723b9d64))
+
+
+### Correcciones
+
+* la portátil y la de Mac avisan cuando hay una versión nueva, aunque no abras la ventana Completa ([a505508](https://github.com/pablitobruno/recortito/commit/a5055081e92ed9a7df208d4f9563230b0c671762))
+* si cerrás la ventana durante una captura, ya no vuelve a aparecer sola ([8dc71ae](https://github.com/pablitobruno/recortito/commit/8dc71aebb22b4309b0cefbebd2935c894bbeb097))
+
 ## [0.1.1](https://github.com/pablitobruno/recortito/compare/v0.1.0...v0.1.1) (2026-12-28)
 
 
