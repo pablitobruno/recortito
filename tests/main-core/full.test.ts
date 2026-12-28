@@ -59,6 +59,20 @@ describe('ventana de Completa', () => {
       ;(await back)()
       expect(did).toEqual(['salir', 'ocultar', 'mostrar', 'entrar'])
     })
+    it('si la cierran durante la captura, no vuelve al terminar', async () => {
+      const { full, w, did } = open()
+      const wait = full.hideForCapture()!
+      w.emit('close', { preventDefault() {} })
+      w.emit('leave-full-screen')
+      const back = await wait
+      await later()
+      did.length = 0
+      back()
+      expect(did).toEqual([])
+      // Y pedida de nuevo, sí
+      full.open()
+      expect(did).toEqual(['mostrar'])
+    })
     it('al cerrarla sale antes de ocultarse, y recién ahí se va del Dock', async () => {
       const { w, did } = open()
       w.emit('close', { preventDefault() {} })

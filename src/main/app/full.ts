@@ -159,6 +159,8 @@ export function createFull({ kit, look, state, dock, onHide, log }: {
       if (!w || !w.isVisible() || w.isMinimized()) return null
       const whole = process.platform === 'darwin' && w.isFullScreen()
       return conceal(w, false).then(() => () => {
+        // La cerraron durante la captura: no vuelve sola
+        if (hiding?.close) return
         hiding = null
         if (w.isDestroyed() || w.isVisible()) return
         kit.show(w, true)
