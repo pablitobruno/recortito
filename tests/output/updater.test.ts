@@ -142,7 +142,7 @@ it('modo aviso: no descarga y abre la página', async () => {
   const { fake, updater, opened } = setup('notify')
   expect(await updater.check(true)).toEqual({ s: 'available', version: '9.0.0' })
   updater.install()
-  expect(opened).toEqual(['https://github.com/ana/recortito/releases/latest'])
+  expect(opened).toEqual(['https://github.com/ana/recortito/releases/tag/v9.0.0'])
   expect(fake.downloadUpdate).not.toHaveBeenCalled()
   expect(fake.autoInstallOnAppQuit).toBe(false)
 })

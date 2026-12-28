@@ -24,6 +24,7 @@ import { createShell } from './app/shell'
 import { createState } from './app/state'
 import { readSymbols } from './app/symbols'
 import { createToast } from './app/toast'
+import { createUpdateNotice } from './app/update-notice'
 import { createTray, type TrayActions, type TrayService } from './app/tray'
 import { createWindowKit } from './app/windows'
 import { createUpdater } from './app-update/updater'
@@ -168,7 +169,8 @@ async function main(): Promise<void> {
     if (await leave.ask()) quitting = true
     return quitting
   }
-  const updater = createUpdater({ settings, busy: () => session.active(), leave: { ask: mayQuit, cancel: () => { quitting = false } }, onState: s => kit.broadcast('updates:state', s, ['full']) })
+  const updater = createUpdater({ settings, busy: () => session.active(), leave: { ask: mayQuit, cancel: () => { quitting = false } }, onState: s => { kit.broadcast('updates:state', s, ['full']); tellUpdate(s) } })
+  const tellUpdate = createUpdateNotice({ mode: updater.mode, busy: () => session.active() || (full.window()?.isVisible() ?? false), state, toast })
 
   const openFull = (): void => {
     // Con la pantalla congelada encima no se vería nada

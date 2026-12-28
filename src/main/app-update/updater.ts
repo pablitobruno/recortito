@@ -141,7 +141,8 @@ export function createUpdater({ settings, busy, leave, onState, repo = REPO, loa
   function install(): void {
     if (!active) return
     if (mode === 'notify') {
-      openExternal(`https://github.com/${repo}/releases/latest`).catch(() => set({ s: 'error', message: `No se pudo abrir el navegador. Entrá a github.com/${repo}/releases` }))
+      // "latest" no incluye las versiones de prueba
+      openExternal(`https://github.com/${repo}/releases/${state.s === 'available' ? `tag/v${state.version}` : 'latest'}`).catch(() => set({ s: 'error', message: `No se pudo abrir el navegador. Entrá a github.com/${repo}/releases` }))
       return
     }
     if (state.s === 'available') {
