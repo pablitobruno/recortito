@@ -49,7 +49,7 @@ El 2026-12-28 no se encontró otra app llamada Recortito en Microsoft Store, Goo
 
 ## Las versiones siguientes
 
-1. Cada cambio en `main` con `feat:`, `fix:` o `perf:` actualiza una propuesta con la próxima versión y su registro de cambios.
+1. Cada cambio en `main` con `feat:`, `fix:`, `perf:` o `mant:` (una versión sin cambios de funciones) actualiza una propuesta con la próxima versión y su registro de cambios.
 2. Las pruebas de esa propuesta no arrancan solas: apretá *Approve workflows to run*.
 3. Revisá la redacción, porque es lo que se ve en "Novedades", y aceptá la propuesta.
 4. `versiones` compila y deja un borrador. Probalo y publicalo. Si falla y hay que corregir código, sacá otra versión: no uses *Run workflow*, porque la etiqueta ya apunta al código anterior.
