@@ -40,12 +40,12 @@ El 2026-12-28 no se encontró otra app llamada Recortito en Microsoft Store, Goo
 
 7. **Permisos de Actions.** En el repositorio: *Settings → Actions → General → Workflow permissions*, marcá *Allow GitHub Actions to create and approve pull requests*. Sin eso no se crean las propuestas de versión.
 8. **Acciones fijadas.** `ci.yml` y `release.yml` ya usan cada acción por su commit completo, con la versión en un comentario, para que nadie pueda cambiarla sin que lo veas. `dependabot.yml` propone las novedades: revisalas antes de aceptarlas.
-9. **Proteger `main`.** *Settings → Rules → Rulesets*: exigí una propuesta y que pase `probar (windows-2025, --win)`; el de Mac solo informa, y bloqueá los *force push*.
+9. **Proteger `main`.** *Settings → Rules → Rulesets*: exigí una propuesta y que pase `probar (windows-2025, --win)`, y bloqueá los *force push*.
 10. **Compilar.** Esperá a que `ci` termine bien. Después, *Actions → versiones → Run workflow*. Crea el borrador `v0.1.0` con los archivos de Windows. Si falla por algo pasajero, usá *Re-run failed jobs*. Si hay que corregir código, borrá el borrador, subí el arreglo y corrélo de nuevo.
 11. **Probar.** Bajá el instalador del borrador y probalo en una máquina limpia (Windows Sandbox o una virtual): instalar, capturar, cerrar, desinstalar.
 12. **Publicar.** *Releases → v0.1.0 → Edit → Publish release*. Recién ahí lo ven los usuarios.
 
-`ci.yml` y `release.yml` se escribieron y revisaron, pero **nunca se ejecutaron**: puede que la primera corrida necesite ajustes.
+`ci.yml` y `release.yml` ya se usaron para la 0.1.0. La propuesta automática de versión todavía no se probó.
 
 ## Las versiones siguientes
 
@@ -103,7 +103,7 @@ Azure Artifact Signing no está disponible para Argentina.
 
 ## macOS
 
-`release.yml` compila solo para Windows hasta que la app se pruebe en una Mac. Para sumarla, agregá `- { sistema: macos-26, destino: --mac }` a la lista de `compilar`, `dist/*.dmg` y `dist/*.zip` a los archivos que se suben, y `*.dmg *.zip` a la línea de `sha256sum`.
+`ci.yml` y `release.yml` trabajan solo con Windows hasta que la app se pruebe en una Mac. Para sumarla, agregá `- { sistema: macos-26, destino: --mac }` a la lista de `probar` y a la de `compilar`, `dist/*.dmg` y `dist/*.zip` a los archivos que se suben, y `*.dmg *.zip` a la línea de `sha256sum`.
 
 Sin Apple Developer Program, la app se puede descargar pero no sirve como versión estable:
 

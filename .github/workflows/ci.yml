@@ -18,10 +18,7 @@ jobs:
       matrix:
         include:
           - { sistema: windows-2025, destino: --win }
-          - { sistema: macos-26, destino: --mac }
     runs-on: ${{ matrix.sistema }}
-    # La versión de Mac todavía no se probó: informa, pero no frena
-    continue-on-error: ${{ matrix.sistema == 'macos-26' }}
     timeout-minutes: 30
     permissions:
       contents: read
