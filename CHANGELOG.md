@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## [0.1.1](https://github.com/pablitobruno/recortito/compare/v0.1.0...v0.1.1) (2026-12-28)
+
+
+### Mantenimiento
+
+* Primera actualización automática, con las mismas funciones que la 0.1.0 ([230eabd](https://github.com/pablitobruno/recortito/commit/230eabdda0ab27b5c9e96522cbc2199fb29ca51a))
+
 ## [0.1.0] (2026-12-28)
 
 ### Novedades

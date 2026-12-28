@@ -1,7 +1,7 @@
 {
   "name": "recortito",
   "productName": "Recortito",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Capturas de pantalla potenciadas para Windows y macOS",
   "license": "MIT",
   "private": true,
