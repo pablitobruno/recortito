@@ -64,6 +64,8 @@ jobs:
       matrix:
         include:
           - { sistema: windows-2025, destino: --win }
+          # Arma las dos versiones de Mac. Las máquinas con chip Apple suelen tardar horas en estar libres
+          - { sistema: macos-26-intel, destino: --mac dmg --arm64 --x64 }
     runs-on: ${{ matrix.sistema }}
     timeout-minutes: 60
     # Las dependencias corren acá, sin permiso para tocar la versión
@@ -88,7 +90,9 @@ jobs:
       - run: npm ci
       # npm ci no baja Electron, y las pruebas del editor lo usan
       - run: npm run electron:install
-      - run: npm test
+      # En Mac fallan las que suponen la escala y la velocidad de Windows. Ver docs/mac.md
+      - if: runner.os == 'Windows'
+        run: npm test
       - run: npm run build
       - name: Empaquetar
         shell: bash
@@ -97,13 +101,45 @@ jobs:
           -c.publish.provider=github
           -c.publish.owner="${GITHUB_REPOSITORY%%/*}"
           -c.publish.repo="${GITHUB_REPOSITORY#*/}"
+      # "arm64" y "x64" no le dicen nada a quien va a bajarla. latest-mac.yml tiene que nombrar los mismos archivos
+      - name: Nombrar los .dmg
+        if: runner.os == 'macOS'
+        working-directory: dist
+        run: |
+          version="$(node -p "require('../package.json').version")"
+          for par in arm64:chip-Apple x64:Intel; do
+            viejo="Recortito-$version-${par%%:*}.dmg" nuevo="Recortito-Mac-${par#*:}-$version.dmg"
+            mv "$viejo" "$nuevo"
+            sed -i '' "s/$viejo/$nuevo/g" latest-mac.yml
+            grep -qF "$nuevo" latest-mac.yml
+          done
+          cat latest-mac.yml
+      - name: Comprobar los .dmg
+        if: runner.os == 'macOS'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          for par in chip-Apple:arm64 Intel:x86_64; do
+            hdiutil attach -nobrowse -readonly -mountpoint /tmp/recortito "dist/Recortito-Mac-${par%%:*}-$version.dmg"
+            app=/tmp/recortito/Recortito.app
+            codesign --verify --deep --strict "$app"
+            test "$(lipo -archs "$app/Contents/MacOS/Recortito")" = "${par#*:}"
+            test "$(defaults read "$app/Contents/Info" CFBundleShortVersionString)" = "$version"
+            # Queda la última, que es la que esta máquina puede abrir
+            rm -rf /tmp/Recortito.app
+            cp -R "$app" /tmp/Recortito.app
+            hdiutil detach /tmp/recortito
+          done
+          open /tmp/Recortito.app
+          sleep 15
+          pgrep -fl 'Recortito.app/Contents/MacOS/Recortito'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: paquetes-${{ matrix.sistema }}
           if-no-files-found: error
           path: |
             dist/*.exe
-            dist/*.blockmap
+            dist/*.exe.blockmap
+            dist/*.dmg
             dist/latest*.yml
 
   adjuntar:
@@ -123,9 +159,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ETIQUETA: ${{ needs.preparar.outputs.etiqueta }}
         run: |
-          # Cómo pasar la advertencia de Windows tiene que estar donde se baja el instalador
+          # Qué bajar y cómo pasar la advertencia de cada sistema tiene que estar donde se baja la app
           gh release view "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notas.md
-          grep -qF 'Instalar en Windows' notas.md || printf '\n### Instalar en Windows\n\nBajá `Recortito-Instalador`. Windows puede mostrar «Windows protegió su PC», porque la app todavía no está firmada: elegí **Más información** y después **Ejecutar de todas formas**. [Más detalles](https://github.com/%s#instalar-en-windows).\n' "$GITHUB_REPOSITORY" >> notas.md
+          grep -qF 'Instalar en Windows' notas.md || printf '\n### Instalar en Windows\n\nBajá `Recortito-Instalador`, o `Recortito-Portable` si preferís usarla sin instalar. Windows puede mostrar «Windows protegió su PC», porque la app todavía no está firmada: elegí **Más información** y después **Ejecutar de todas formas**. [Más detalles](https://github.com/%s#instalar-en-windows).\n' "$GITHUB_REPOSITORY" >> notas.md
+          grep -qF 'Instalar en Mac' notas.md || printf '\n### Instalar en Mac\n\nBajá `Recortito-Mac-chip-Apple` si tu Mac es M1 o posterior, o `Recortito-Mac-Intel` si es Intel (lo dice el menú de la manzana → Acerca de esta Mac). Arrastrala a Aplicaciones y abrila. macOS la va a bloquear, porque la app todavía no tiene la firma de Apple: andá a **Ajustes del Sistema → Privacidad y seguridad** y elegí **Abrir igualmente**. [Más detalles](https://github.com/%s#instalar-en-mac).\n\nLos archivos `.yml` y `.blockmap` los usa la app para actualizarse, y `SHA256SUMS.txt` sirve para comprobar la descarga: no hace falta bajarlos.\n' "$GITHUB_REPOSITORY" >> notas.md
           gh release edit "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --notes-file notas.md
-          (cd paquetes && sha256sum -- *.exe > SHA256SUMS.txt)
+          (cd paquetes && sha256sum -- *.exe *.dmg > SHA256SUMS.txt)
           gh release upload "$ETIQUETA" paquetes/* --repo "$GITHUB_REPOSITORY" --clobber

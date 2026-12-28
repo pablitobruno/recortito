@@ -21,6 +21,8 @@ La carpeta de datos es `%APPDATA%\Recortito` en Windows y `~/Library/Application
 
 El texto y los códigos QR se leen sin conexión, con el lector de Windows o con el que viene incluido. Mientras se lee, la imagen puede pasar unos instantes por la carpeta temporal del sistema; después se borra.
 
+En Mac, cada captura pasa unos instantes por esa misma carpeta, porque la toma una herramienta de macOS; después se borra.
+
 Lo que copiás queda en el portapapeles, a la vista de otros programas. Si tenés activado el historial del portapapeles de Windows o su sincronización, Microsoft puede guardarlo según tu configuración.
 
 ## Cuándo se conecta a internet
@@ -29,7 +31,7 @@ Solo en estos casos:
 
 1. **Cuando subís una captura.** Viene marcado tmpfiles.org, pero la primera vez la app te muestra todos y podés elegir otro. Antes de usar cada uno, la app dice a dónde va la imagen y espera tu permiso. El servicio recibe la imagen, el nombre del archivo y tu dirección IP. El nombre es el que configuraste para guardar, por ejemplo con la fecha y la hora, pero sin el título de la ventana ni el programa. El servicio se rige por sus propias condiciones. Los destinos incluidos son tmpfiles.org, BasePic, Olrite, Catbox, ImgBB (con tu clave) y tu propio almacenamiento compatible con S3. También podés importar otros.
 2. **Cuando acortás un enlace**, si activás esa opción. El acortador (is.gd o da.gd) recibe el enlace y tu dirección IP, no la imagen.
-3. **Cuando busca actualizaciones.** Consulta la página pública de versiones en GitHub, que recibe tu dirección IP y la fecha. La app no manda ningún identificador propio. Viene activado: consulta poco después de abrir la app y cada 6 horas. La versión instalada también baja la actualización; la portátil solo avisa. Se puede desactivar en Configuración.
+3. **Cuando busca actualizaciones.** Consulta la página pública de versiones en GitHub, que recibe tu dirección IP y la fecha. La app no manda ningún identificador propio. Viene activado: consulta poco después de abrir la app y cada 6 horas. En Windows, la versión instalada también baja la actualización; la portátil y la de Mac solo avisan. Se puede desactivar en Configuración.
 4. **Cuando abrís un enlace**, que se abre en tu navegador.
 
 Quien tenga el enlace de una captura subida puede verla. Con tmpfiles.org no se puede borrar antes de que venza; con BasePic y Olrite sí, con el enlace de borrado que queda en el historial; con Catbox no la vas a poder borrar, y sigue publicada hasta que pasen 2 años sin que nadie la abra.

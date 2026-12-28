@@ -66,7 +66,7 @@ Las dos usan el mismo motor de edición: lo que se dibuja en Lite sigue siendo e
 | FTP, SFTP y WebDAV | 2 | |
 | Búsqueda visual inversa | 2 | |
 | Actualizaciones, novedades y versiones | 1 | Se activan al elegir el repositorio |
-| Versión para macOS | 3 | Se instala y abre en una Mac; falta completar las pruebas |
+| Versión para macOS | 1 | Se publica desde la 0.2.0, sin la firma de Apple |
 
 ## Decisiones técnicas
 

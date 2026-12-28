@@ -9,7 +9,7 @@ Precios y requisitos relevados en diciembre de 2026. Confirmalos en el sitio de 
 | Nombre | Recortito | Consultar es gratis; registrar la marca, no |
 | Repositorio de GitHub | Público, en una cuenta personal | Gratis, incluidas las compilaciones |
 | Firma en Windows | Salir sin firma y, en paralelo, preparar Microsoft Store | Gratis |
-| Apple Developer Program | Por ahora no se paga; hace falta para una versión de Mac estable | USD 99 por año |
+| Apple Developer Program | Por ahora no se paga: la de Mac sale sin firma, y no se actualiza sola | USD 99 por año |
 
 Tené en cuenta que la Store, Apple y los certificados a nombre de una persona muestran tu nombre legal.
 
@@ -41,11 +41,11 @@ El 2026-12-28 no se encontró otra app llamada Recortito en Microsoft Store, Goo
 7. **Permisos de Actions.** En el repositorio: *Settings → Actions → General → Workflow permissions*, marcá *Allow GitHub Actions to create and approve pull requests*. Sin eso no se crean las propuestas de versión.
 8. **Acciones fijadas.** `ci.yml` y `release.yml` ya usan cada acción por su commit completo, con la versión en un comentario, para que nadie pueda cambiarla sin que lo veas. `dependabot.yml` propone las novedades: revisalas antes de aceptarlas.
 9. **Proteger `main`.** *Settings → Rules → Rulesets*: exigí una propuesta y que pase `probar (windows-2025, --win)`, y bloqueá los *force push*.
-10. **Compilar.** Esperá a que `ci` termine bien. Después, *Actions → versiones → Run workflow*. Crea el borrador `v0.1.0` con los archivos de Windows. Si falla por algo pasajero, usá *Re-run failed jobs*. Si hay que corregir código, borrá el borrador, subí el arreglo y corrélo de nuevo.
+10. **Compilar.** Esperá a que `ci` termine bien. Después, *Actions → versiones → Run workflow*. Crea el borrador `v0.1.0` con los archivos de Windows y Mac. Si falla por algo pasajero, usá *Re-run failed jobs*. Si hay que corregir código, borrá el borrador, subí el arreglo y corrélo de nuevo.
 11. **Probar.** Bajá el instalador del borrador y probalo en una máquina limpia (Windows Sandbox o una virtual): instalar, capturar, cerrar, desinstalar.
 12. **Publicar.** *Releases → v0.1.0 → Edit → Publish release*. Recién ahí lo ven los usuarios.
 
-`ci.yml` y `release.yml` ya se usaron para la 0.1.0. La propuesta automática de versión todavía no se probó.
+`ci.yml` y `release.yml` ya se usaron para la 0.1.0, y la propuesta automática de versión para la 0.1.1.
 
 ## Las versiones siguientes
 
@@ -56,7 +56,7 @@ El 2026-12-28 no se encontró otra app llamada Recortito en Microsoft Store, Goo
 
 No demores en publicar el borrador: la etiqueta ya existe y las versiones beta la consultan.
 
-**Antes de anunciar la app**, probá una actualización real: publicá 0.1.0, instalala, publicá 0.1.1 y comprobá que se actualiza sola. Todavía no se hizo.
+La actualización real ya se probó en Windows 11: el 2026-12-28, una 0.1.0 instalada descargó la 0.1.1, la instaló y volvió a abrirse. El historial estaba vacío, así que falta comprobar una actualización con capturas guardadas.
 
 **Si sale una versión mala**, publicá otra con un número mayor. No borres ni reemplaces la anterior: la app nunca vuelve a una versión más vieja.
 
@@ -103,9 +103,9 @@ Azure Artifact Signing no está disponible para Argentina.
 
 ## macOS
 
-`ci.yml` y `release.yml` trabajan solo con Windows hasta que la app se pruebe en una Mac. Para sumarla, agregá `- { sistema: macos-26, destino: --mac }` a la lista de `probar` y a la de `compilar`, `dist/*.dmg` y `dist/*.zip` a los archivos que se suben, y `*.dmg *.zip` a la línea de `sha256sum`.
+`release.yml` arma los dos `.dmg`, para chip Apple y para Intel, en una Mac Intel de GitHub: las de chip Apple suelen tardar horas en estar libres. Comprueba la firma, la arquitectura y la versión de cada uno, y abre el de Intel. `latest-mac.yml` tiene que estar en cada versión: sin él, la app de Mac no se entera de que hay una nueva. `ci.yml` prueba solo en Windows; para revisar un cambio en Mac, subí una rama `mac/…` ([mac.md](mac.md#cómo-conseguir-el-dmg)).
 
-Sin Apple Developer Program, la app se puede descargar pero no sirve como versión estable:
+Sin Apple Developer Program, la app se puede usar pero con estos límites:
 
 - El primer arranque se permite a mano en Ajustes del Sistema → Privacidad y seguridad.
 - El permiso de grabación de pantalla se pierde en cada actualización.
@@ -115,8 +115,8 @@ Cuando lo tengas (USD 99 por año, como persona, con tu nombre legal y verificac
 
 1. Creá un certificado *Developer ID Application* eligiendo la autoridad **G2**. La anterior vence el 1 de febrero de 2027.
 2. En `electron-builder.yml`, en `mac`: borrá `identity` y poné `hardenedRuntime: true` y `notarize: true`.
-3. En `src/main/app-update/updater.ts`, poné `MAC_DEVELOPER_ID` en `true`.
-4. En `release.yml`, pasale al paso *Empaquetar* los secretos `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_API_KEY`, `APPLE_API_KEY_ID` y `APPLE_API_ISSUER`, solo en el trabajo de Mac.
+3. En `src/main/app-update/updater.ts`, poné `MAC_DEVELOPER_ID` en `true`. En `release.yml`, sumá `zip` después de `dmg` y `dist/*.zip` a los archivos que se suben: macOS se actualiza con ese archivo.
+4. En `release.yml`, pasale al paso *Empaquetar* los secretos `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_API_KEY_ID` y `APPLE_API_ISSUER`, solo en el trabajo de Mac. `APPLE_API_KEY` es distinto: tiene que ser la ruta a un archivo `.p8`, no su contenido. Guardá el contenido en otro secreto y escribilo en `$RUNNER_TEMP` en un paso anterior.
 
 Lo que hay que probar en una Mac está en [mac.md](mac.md).
 

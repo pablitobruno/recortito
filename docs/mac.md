@@ -1,17 +1,17 @@
 # macOS: qué hay y qué falta
 
-**La versión para Mac se probó poco.** El código se escribió desde Windows. El 2026-12-28 se instaló un .dmg descargado en una Mac con chip Apple y anduvo bien, en una prueba general. En las Mac de GitHub, con macOS 26, se miraron la interfaz, el menú y el Dock con una pantalla inventada. Antes de publicarla falta recorrer la [lista de abajo](#qué-probar-primero). Por eso `release.yml` compila solo para Windows; cómo volver a sumar Mac está en [publicar.md](publicar.md#macos).
+**La versión para Mac se publica desde la 0.2.0.** El 2026-12-28 se instaló un .dmg descargado en una Mac con chip Apple y sus pruebas salieron bien. En las Mac de GitHub, con macOS 26, se miraron la interfaz, el menú y el Dock con una pantalla inventada. No quedó anotado cada punto de la [lista de abajo](#qué-probar-primero), que conviene recorrer entera antes de los cambios grandes. Falta probar en macOS 14 y 15, y las capturas en una Mac Intel. Cómo se publica está en [publicar.md](publicar.md#macos).
 
 ## Qué debería funcionar
 
 | Parte | Cómo | Estado |
 |---|---|---|
 | Interfaz, editor, historial, exportación, subida | El mismo código que en Windows, con otra estructura en la ventana Completa | La interfaz se miró en una Mac; el resto se probó solo en Windows |
-| Permiso de pantalla | El aviso del sistema, que Electron pide con `desktopCapturer`, y uno propio que explica los pasos | Sin probar |
-| Captura | `/usr/sbin/screencapture`; si falla, `desktopCapturer` de Electron | Sin probar |
+| Permiso de pantalla | El aviso del sistema, que Electron pide con `desktopCapturer`, y uno propio que explica los pasos | Probado en una Mac con chip Apple |
+| Captura | `/usr/sbin/screencapture`; si falla, `desktopCapturer` de Electron | Probada en una Mac con chip Apple |
 | Lista de ventanas | `osascript` con `CGWindowListCopyWindowInfo` | Sin probar |
 | Texto | Tesseract incluido, con español e inglés | Probado solo en Windows |
-| Atajos | `globalShortcut` de Electron; no necesita permisos | Sin probar |
+| Atajos | `globalShortcut` de Electron; no necesita permisos | Probados en una Mac con chip Apple, sin anotar cada combinación |
 | Paquete | dmg y zip, arm64 y x64, firma ad-hoc | Los dos dmg se arman, su firma se verificó y los dos abren. El zip no se compiló |
 | Menú de la app, Dock e íconos del sistema | `src/main/app/menu.ts`, `dock.ts` y `symbols.ts` | Probado en una Mac de GitHub con chip Apple |
 | Liquid Glass | Módulo en [native/mac](../native/mac/README.md); mientras tanto se usa `vibrancy` | Sin compilar ni conectar a la app |
@@ -30,6 +30,8 @@ En macOS no se usa koffi: `electron-builder.yml` lo deja afuera de ese paquete.
 - **Novedades.** En Mac no se muestran los puntos del CHANGELOG que nombran a Windows, `Win +` o `Impr Pant` (`forMac`, en `src/shared/novedades.ts`). Lo que sea solo de Windows tiene que decirlo.
 
 ## Cómo conseguir el .dmg
+
+**Publicado.** En la [última versión](https://github.com/pablitobruno/recortito/releases/latest). Lo que sigue es para probar cambios antes de publicarlos.
 
 **Desde GitHub.** `mac.yml` lo arma en una Mac de GitHub. Corre al subir una rama que empiece con `mac/`. Cuando el archivo esté en `main`, también desde *Actions → mac → Run workflow*. No publica nada: los archivos quedan 14 días en la página de la corrida, y para bajarlos hay que iniciar sesión en GitHub.
 

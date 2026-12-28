@@ -7,7 +7,13 @@
 Mientras tanto, cada versión incluye un archivo `SHA256SUMS.txt`. Para comprobar una descarga en PowerShell:
 
 ```powershell
-Get-FileHash .\Recortito-Instalador-0.1.0.exe -Algorithm SHA256
+Get-FileHash .\Recortito-*.exe -Algorithm SHA256
+```
+
+En la Terminal de una Mac:
+
+```sh
+shasum -a 256 Recortito-Mac-*.dmg
 ```
 
 El resultado tiene que coincidir con el del archivo. Eso detecta una descarga dañada o cambiada en el camino, pero no reemplaza a una firma: quien controle el repositorio controla los dos archivos.

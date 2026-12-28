@@ -4,14 +4,14 @@
 
 Capturas de pantalla para Windows y macOS: capturá, anotá, ocultá datos, copiá el texto y compartí. Gratis, de código abierto, sin cuentas y sin estadísticas de uso.
 
-**[Descargar para Windows](../../releases)**
+**[Descargar para Windows o Mac](../../releases/latest)**
 
 > - **Windows 10 y 11 (64 bits):** se desarrolla y se prueba en Windows 11; en Windows 10 todavía no se probó.
-> - **macOS 14.4 o posterior:** todavía no hay descarga. La versión existe, pero todavía se está probando. Ver [docs/mac.md](docs/mac.md).
+> - **macOS 14.4 o posterior, con chip Apple o Intel:** es la primera versión para Mac. Las capturas se probaron en una Mac con chip Apple; en las Intel se comprobó que abre. Falta probarla en macOS 14 y 15. Ver [docs/mac.md](docs/mac.md).
 
 ## Instalar en Windows
 
-En [Releases](../../releases) hay dos archivos:
+En la [última versión](../../releases/latest) hay dos archivos para Windows:
 
 - **Recortito-Instalador:** el recomendado. Se instala para tu usuario, sin permisos de administrador, y se actualiza solo.
 - **Recortito-Portable:** se abre sin instalar. Avisa cuando hay una versión nueva, pero la bajás vos.
@@ -19,6 +19,22 @@ En [Releases](../../releases) hay dos archivos:
 La app todavía no está firmada, así que Windows puede mostrar **"Windows protegió su PC"**. Para seguir, elegí **Más información** y después **Ejecutar de todas formas**. Si tenés activado Control inteligente de aplicaciones, puede bloquearla sin darte esa opción. Para comprobar que la descarga llegó entera, seguí los pasos de [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 Para desinstalarla, usá Configuración → Aplicaciones → Aplicaciones instaladas. Te pregunta si también querés borrar el historial y la configuración. La portátil guarda esos datos en la misma carpeta, `%APPDATA%\Recortito`: para borrar todo, salí de la app y eliminá esa carpeta.
+
+## Instalar en Mac
+
+En la [última versión](../../releases/latest) hay dos archivos para Mac. En el menú de la manzana → **Acerca de esta Mac** figura cuál tenés:
+
+- **Recortito-Mac-chip-Apple:** para M1 o posterior.
+- **Recortito-Mac-Intel:** para las Mac con procesador Intel.
+
+1. Abrí el `.dmg` y arrastrá Recortito a Aplicaciones.
+2. Abrila. macOS la va a bloquear, porque todavía no tiene la firma de Apple. Cerrá el cartel sin moverla a la papelera.
+3. Andá a **Ajustes del Sistema → Privacidad y seguridad**, bajá hasta el mensaje sobre Recortito y elegí **Abrir igualmente**.
+4. Hacé una captura. Cuando pida permiso, activá Recortito en **Grabación de pantalla** y volvé a abrirla.
+
+En Mac no se actualiza sola: te avisa cuando hay una versión nueva y la bajás vos. Después de reemplazarla, puede capturar solo el fondo de pantalla. En ese caso, quitá Recortito de **Grabación de pantalla** y volvé a agregarla.
+
+Para desinstalarla, salí de la app y llevala a la papelera. El historial y la configuración quedan en `~/Library/Application Support/Recortito`.
 
 ## Dos interfaces
 
