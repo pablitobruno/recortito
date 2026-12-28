@@ -1,0 +1,118 @@
+# electron-builder 26.18.1. Las opciones se controlaron contra el esquema instalado
+# (node_modules/app-builder-lib/scheme.json); la documentación del sitio describe la versión 27.
+appId: app.recortito.desktop
+productName: Recortito
+copyright: Copyright © 2026 Colaboradores de Recortito
+
+directories:
+  buildResources: build
+  output: dist
+
+# Sin destino hasta que exista el repositorio: así no se genera un app-update.yml que apunte a la nada.
+# release.yml lo completa con -c.publish.* usando el repositorio donde corre.
+publish: null
+
+# koffi y zxing traen sus binarios listos; no hay nada que compilar.
+npmRebuild: false
+
+afterPack: scripts/sin-elevate.mjs
+
+files:
+  - out/**
+  - package.json
+  - resources/icons/**
+  # De acá para abajo, solo peso muerto de las dependencias
+  - '!**/*.map'
+  - '!**/node_modules/**/*.{ts,mts,cts,md,flow}'
+  - '!**/node_modules/koffi/{vendor,doc,lib}/**'
+  # De src/ hacen falta los .js; el resto es código C++ que no se usa para nada
+  - '!**/node_modules/koffi/src/**/*.{cc,hh,c,h,inc,S,asm,txt,def,cmake,json,py}'
+  - '!**/node_modules/koffi/cnoke.cjs'
+  - '!**/node_modules/@koromix/**/*.lib'
+  - '!**/node_modules/tesseract.js/{dist,docs,examples,scripts}/**'
+  # En Node se usa el .js con su .wasm aparte; los .wasm.js son para navegador.
+  # tesseract.js 7 pide siempre el motor completo en Node (nunca los -lstm), aunque se elija solo LSTM.
+  - '!**/node_modules/tesseract.js-core/*.wasm.js'
+  - '!**/node_modules/tesseract.js-core/*-lstm.{js,wasm}'
+  - '!**/node_modules/zlibjs/bin/!(node-zlib.js)'
+  - '!**/node_modules/zxing-wasm/dist/{full,writer,iife,miniprogram}/**'
+  - '!**/node_modules/zxing-wasm/dist/{cjs,es}/{full,writer}/**'
+
+asar: true
+asarUnpack:
+  - '**/*.node'
+
+extraResources:
+  - from: node_modules/@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz
+    to: tessdata/spa.traineddata.gz
+  - from: node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz
+    to: tessdata/eng.traineddata.gz
+  - from: LICENSE
+    to: LICENSE.txt
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+
+# Sale como empresa en las propiedades del .exe y como editor en Aplicaciones instaladas
+extraMetadata:
+  author:
+    name: Colaboradores de Recortito
+
+electronLanguages: [es, en-US]
+
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+
+win:
+  icon: build/icon.ico
+  # Solo x64: npm instala el binario de koffi de la arquitectura donde corre. Para arm64 hay que
+  # empaquetar en una máquina arm64 o sumar @koromix/koffi-win32-arm64 (ver docs/publicar.md).
+  target:
+    - { target: nsis, arch: [x64] }
+    - { target: portable, arch: [x64] }
+  requestedExecutionLevel: asInvoker
+  # PowerShell no puede leer dentro de app.asar
+  extraResources:
+    - from: resources/ocr
+      to: ocr
+
+nsis:
+  oneClick: false
+  perMachine: false
+  # Se instala por usuario: no hace falta elevate.exe, el programa ajeno que pide permisos de administrador
+  packElevateHelper: false
+  allowToChangeInstallationDirectory: true
+  installerLanguages: [es_ES]
+  language: '3082'
+  include: build/installer.nsh
+  createDesktopShortcut: false
+  # Guarda app.asar sin comprimir: el instalador pesa algo más, las actualizaciones bajan mucho menos.
+  differentialPackage: store-asar
+  artifactName: ${productName}-Instalador-${version}.${ext}
+
+portable:
+  artifactName: ${productName}-Portable-${version}.${ext}
+
+mac:
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  target:
+    - { target: dmg, arch: [arm64, x64] }
+    - { target: zip, arch: [arm64, x64] }
+  minimumSystemVersion: '14.4'
+  # Provisorio, hasta tener Developer ID: firma ad-hoc. Después: borrar identity y poner los otros dos en true.
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+  files:
+    - '!**/node_modules/{koffi,@koromix}/**'
+  extendInfo:
+    LSUIElement: true
+    NSScreenCaptureUsageDescription: Recortito necesita ver la pantalla para hacer las capturas que pidas.
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+dmg:
+  title: Recortito ${version}

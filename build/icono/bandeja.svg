@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Silueta de un solo color. El script la pinta de blanco, de oscuro o de negro según el destino -->
+  <g transform="translate(512,512) scale(1.1) translate(-528,-528)">
+  <path d="M150,392 V218 a68,68 0 0 1 68,-68 H392 M574,150 H680 a68,68 0 0 1 68,68 V324 M150,574 V680 a68,68 0 0 0 68,68 H324" fill="none" stroke="currentColor" stroke-width="92"/>
+  <g transform="translate(598,598) rotate(-45) scale(.9) translate(-512,-512)">
+    <path d="M470,716 L396,684 L612,150 C672,240 668,340 632,420 Z" fill="currentColor"/>
+    <path d="M554,716 L628,684 L412,150 C352,240 356,340 392,420 Z" fill="currentColor"/>
+    <path d="M268,782 a104,104 0 1 0 208,0 a104,104 0 1 0 -208,0 M548,782 a104,104 0 1 0 208,0 a104,104 0 1 0 -208,0" fill="none" stroke="currentColor" stroke-width="84"/>
+  </g>
+  </g>
+</svg>

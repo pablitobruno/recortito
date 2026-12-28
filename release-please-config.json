@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "draft": true,
+  "force-tag-creation": true,
+  "include-component-in-tag": false,
+  "bump-minor-pre-major": true,
+  "pull-request-header": "Esta es la próxima versión. Revisá la redacción de los cambios antes de aceptarla.",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "changelog-path": "CHANGELOG.md",
+      "changelog-sections": [
+        { "type": "feat", "section": "Novedades" },
+        { "type": "fix", "section": "Correcciones" },
+        { "type": "perf", "section": "Mejoras de rendimiento" },
+        { "type": "docs", "section": "Documentación", "hidden": true },
+        { "type": "test", "section": "Pruebas", "hidden": true },
+        { "type": "refactor", "section": "Interno", "hidden": true },
+        { "type": "build", "section": "Interno", "hidden": true },
+        { "type": "ci", "section": "Interno", "hidden": true },
+        { "type": "chore", "section": "Interno", "hidden": true }
+      ]
+    }
+  }
+}

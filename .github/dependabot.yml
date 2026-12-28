@@ -1,0 +1,7 @@
+# Propone las versiones nuevas de las acciones, y las mantiene al día cuando se fijan por commit (ver docs/publicar.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

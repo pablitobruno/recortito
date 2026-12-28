@@ -1,0 +1,131 @@
+# Cada cambio en main actualiza la propuesta de versión que mantiene release-please. Al aceptarla se
+# compila y todo queda en un borrador: lo publica una persona desde GitHub.
+# "Run workflow" hace lo mismo con la versión de package.json; se usa para la primera, 0.1.0.
+name: versiones
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: versiones
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      etiqueta: ${{ steps.manual.outputs.etiqueta || (steps.rp.outputs.release_created == 'true' && steps.rp.outputs.tag_name) || '' }}
+      commit: ${{ steps.manual.outputs.commit || steps.rp.outputs.sha }}
+    steps:
+      - id: rp
+        if: github.event_name == 'push'
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - if: github.event_name == 'workflow_dispatch'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - id: manual
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::Ya existe v$version en Releases. Si es el borrador de un intento fallido, borralo y volvé a probar."
+            exit 1
+          fi
+          node scripts/novedades.mjs CHANGELOG.md --notas "$version" > notas.md
+          gh release create "v$version" --draft --target "$GITHUB_SHA" --title "v$version" --notes-file notas.md
+          echo "etiqueta=v$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  compilar:
+    needs: preparar
+    if: needs.preparar.outputs.etiqueta != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2025, destino: --win }
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 60
+    # Las dependencias corren acá, sin permiso para tocar la versión
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.preparar.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Comprobar el repositorio de las actualizaciones
+        shell: bash
+        run: |
+          grep -qF "'$GITHUB_REPOSITORY'" src/shared/repo.ts || {
+            echo "::error::REPO en src/shared/repo.ts tiene que ser '$GITHUB_REPOSITORY'. Si no, la app publicada no encuentra las versiones nuevas."
+            exit 1
+          }
+      - run: npm ci
+      # npm ci no baja Electron, y las pruebas del editor lo usan
+      - run: npm run electron:install
+      - run: npm test
+      - run: npm run build
+      - name: Empaquetar
+        shell: bash
+        run: >
+          npx electron-builder ${{ matrix.destino }} --publish never
+          -c.publish.provider=github
+          -c.publish.owner="${GITHUB_REPOSITORY%%/*}"
+          -c.publish.repo="${GITHUB_REPOSITORY#*/}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: paquetes-${{ matrix.sistema }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest*.yml
+
+  adjuntar:
+    needs: [preparar, compilar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: paquetes-*
+          path: paquetes
+          merge-multiple: true
+      - name: Agregar los archivos al borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETA: ${{ needs.preparar.outputs.etiqueta }}
+        run: |
+          # Cómo pasar la advertencia de Windows tiene que estar donde se baja el instalador
+          gh release view "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notas.md
+          grep -qF 'Instalar en Windows' notas.md || printf '\n### Instalar en Windows\n\nBajá `Recortito-Instalador`. Windows puede mostrar «Windows protegió su PC», porque la app todavía no está firmada: elegí **Más información** y después **Ejecutar de todas formas**. [Más detalles](https://github.com/%s#instalar-en-windows).\n' "$GITHUB_REPOSITORY" >> notas.md
+          gh release edit "$ETIQUETA" --repo "$GITHUB_REPOSITORY" --notes-file notas.md
+          (cd paquetes && sha256sum -- *.exe > SHA256SUMS.txt)
+          gh release upload "$ETIQUETA" paquetes/* --repo "$GITHUB_REPOSITORY" --clobber

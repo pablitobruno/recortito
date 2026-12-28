@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"], "types": ["node", "svelte", "electron-vite/node"],
+    "strict": true, "noEmit": true, "skipLibCheck": true, "isolatedModules": true, "verbatimModuleSyntax": true,
+    "resolveJsonModule": true, "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/**/*", "tests/**/*", "electron.vite.config.ts", "vitest.config.ts"],
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
+}

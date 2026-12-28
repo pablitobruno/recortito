@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sistema: windows-2025, destino: --win }
+          - { sistema: macos-26, destino: --mac }
+    runs-on: ${{ matrix.sistema }}
+    # La versión de Mac todavía no se probó: informa, pero no frena
+    continue-on-error: ${{ matrix.sistema == 'macos-26' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # npm ci no baja Electron, y las pruebas del editor lo usan
+      - run: npm run electron:install
+      - run: npm run novedades
+      - run: npm run check
+      - run: npm test
+      - run: node scripts/licencias.mjs --control
+      - run: npm run build
+      # Sin instaladores: comprueba que la app se puede empaquetar
+      - run: npx electron-builder ${{ matrix.destino }} --dir --publish never

@@ -1,0 +1,55 @@
+{
+  "name": "recortito",
+  "productName": "Recortito",
+  "version": "0.1.0",
+  "description": "Capturas de pantalla potenciadas para Windows y macOS",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "electron:install": "node node_modules/electron/install.js",
+    "novedades": "node scripts/novedades.mjs CHANGELOG.md src/shared/novedades.json",
+    "dev": "npm run novedades && electron-vite dev",
+    "build": "npm run novedades && electron-vite build",
+    "start": "electron-vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:ui": "node tests/ui/galeria/comprobar.mjs",
+    "e2e": "node tests/e2e/correr.mjs",
+    "dist:win": "npm run build && node scripts/empaquetar.mjs --win",
+    "dist:mac": "npm run build && node scripts/empaquetar.mjs --mac"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12",
+    "gifenc": "1.0.3",
+    "koffi": "3.5.1",
+    "tesseract.js": "7.0.0",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "1.1.348",
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "@types/node": "24.19.5",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1",
+    "electron-vite": "6.0.0",
+    "playwright-core": "1.66.1",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": ">=7.8.6 <8"
+    }
+  }
+}

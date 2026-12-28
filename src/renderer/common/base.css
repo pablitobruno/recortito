@@ -1,0 +1,75 @@
+/* Base común. Se importa una vez por ventana (lo hace look.ts). */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: transparent; }
+  body {
+    font: var(--type-body); color: var(--text-1); overflow: hidden;
+    background: var(--page, transparent);
+    user-select: none; cursor: default; -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { background: none; border: 0; padding: 0; }
+  a { color: var(--accent-text); }
+  img { -webkit-user-drag: none; }
+  h1, h2, h3, h4 { font: inherit; }
+  ul, ol { padding: 0; list-style: none; }
+  /* Los controles dentro de la barra de título tienen que recibir clics. */
+  :is(button, input, select, textarea, a, [popover], dialog) { app-region: no-drag; }
+  ::selection { background: var(--accent-fill); color: var(--on-accent); }
+}
+
+/* Tipografía */
+.t-caption { font: var(--type-caption); color: var(--text-2); }
+.t-body { font: var(--type-body); }
+.t-strong { font: var(--type-body-strong); }
+.t-large { font: var(--type-body-large); }
+.t-subtitle { font: var(--type-subtitle); }
+.t-title { font: var(--type-title); }
+.t-title-large { font: var(--type-title-large); }
+.t-secondary { color: var(--text-2); }
+.t-mono { font-family: var(--font-mono); }
+.selectable { user-select: text; cursor: text; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Superficies. .card va sobre el contenido; .surface flota encima (barras, menús) con acrílico pintado por la página. */
+.card { background: var(--card); background-clip: padding-box; border: 1px solid var(--card-stroke); border-radius: var(--radius-card); }
+.surface {
+  background: var(--surface); backdrop-filter: var(--surface-blur); color: var(--text-1);
+  border: 1px solid var(--surface-stroke); border-radius: var(--radius-overlay); box-shadow: var(--surface-shadow);
+}
+
+/* Foco: solo con teclado. .no-ring es para controles que dibujan su propio estado. */
+:focus { outline: none; }
+:root:root :focus-visible:not(.no-ring) {
+  outline: var(--focus-w) solid var(--focus-outer); outline-offset: var(--focus-offset); box-shadow: 0 0 0 1px var(--focus-inner);
+}
+
+/* Globo de ayuda: hay uno solo, lo crea tooltip.ts */
+.ui-tooltip {
+  position: fixed; inset: auto; margin: var(--popup-gap, 6px) 0; padding: 6px 9px 8px; width: max-content; max-width: 320px;
+  position-area: block-end; position-try-fallbacks: flip-block; pointer-events: none; overflow: visible;
+  font: var(--type-caption); color: var(--text-1); white-space: normal; text-align: start;
+  background: var(--surface-solid); border: 1px solid var(--surface-stroke); border-radius: 4px; box-shadow: 0 4px 8px rgb(0 0 0 / .14);
+}
+.ui-tooltip .key { color: var(--text-2); margin-inline-start: 8px; }
+:root[data-platform=darwin] .ui-tooltip { border-radius: 6px; padding: 4px 8px; }
+
+/* Barras de desplazamiento: las de Chromium con flechas desentonan en Windows; en macOS quedan las del sistema. */
+:root[data-platform=win32] ::-webkit-scrollbar { width: 12px; height: 12px; }
+:root[data-platform=win32] ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+:root[data-platform=win32] :is(::-webkit-scrollbar-track, ::-webkit-scrollbar-corner) { background: transparent; }
+:root[data-platform=win32] ::-webkit-scrollbar-thumb { border: 5px solid transparent; border-radius: 6px; background: var(--stroke-strong) padding-box; min-height: 32px; min-width: 32px; }
+:root[data-platform=win32] :hover::-webkit-scrollbar-thumb { border-width: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  /* Una espera sin fin tiene que seguir viéndose viva, pero sin desplazamiento. */
+  .ui-busy, .ui-busy::before, .ui-busy::after { animation: ui-fade 1.6s ease-in-out infinite !important; }
+}
+@keyframes ui-fade { 50% { opacity: .4; } }
+
+@media (forced-colors: active) {
+  .surface, .card, .ui-tooltip { forced-color-adjust: none; }
+  :root ::-webkit-scrollbar-thumb { forced-color-adjust: none; }
+}

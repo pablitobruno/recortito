@@ -1,0 +1,6 @@
+/* Los dos canvas viven fuera de Svelte: se pintan antes de que exista cualquier otra cosa. */
+html, body { background: #000 !important; }
+#frozen, #shade { position: fixed; left: 0; top: 0; display: block; }
+
+/* Barra de la etapa de elegir: arriba en Windows, abajo en macOS. */
+.lite-bar { position: fixed; left: 50%; translate: -50% 0; top: var(--bar-top); bottom: var(--bar-bottom); }
